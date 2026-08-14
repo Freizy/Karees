@@ -1,0 +1,29 @@
+{% extends 'reports/pdf_base.html' %}
+{% block pdf_content %}
+<h1>Production Summary</h1>
+<div class="meta">Range: {{ start_date }} to {{ end_date }}</div>
+
+<div class="summary-box"><div class="summary-label">Approved</div><div class="summary-value">{{ total_approved }}</div></div>
+<div class="summary-box"><div class="summary-label">Rejected</div><div class="summary-value">{{ total_rejected }}</div></div>
+<div class="summary-box"><div class="summary-label">Pending</div><div class="summary-value">{{ total_pending }}</div></div>
+
+<h3>Output by Product</h3>
+<table>
+    <thead><tr><th>Product</th><th>Batches</th><th>Units Produced</th></tr></thead>
+    <tbody>
+        {% for row in by_product %}
+        <tr><td>{{ row.finished_product__name }}</td><td>{{ row.batch_count }}</td><td>{{ row.total_qty }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>All Batches</h3>
+<table>
+    <thead><tr><th>Batch</th><th>Product</th><th>Qty</th><th>Date</th><th>Status</th></tr></thead>
+    <tbody>
+        {% for b in batches %}
+        <tr><td>{{ b.batch_number }}</td><td>{{ b.finished_product.name }}</td><td>{{ b.quantity_produced }}</td><td>{{ b.date_produced }}</td><td>{{ b.get_status_display }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,119 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from .services import process_dispatch
+from .models import SalesOrder, Customer
+from .forms import SalesOrderForm, SalesOrderItemFormSet, CustomerForm
+from accounts.decorators import role_required
+
+@login_required
+def sales_order_list(request):
+    orders = SalesOrder.objects.select_related('customer').order_by('-order_date')
+    return render(request, 'sales/sales_order_list.html', {'orders': orders})
+
+
+@login_required
+def sales_order_create(request):
+    if request.method == 'POST':
+        form = SalesOrderForm(request.POST)
+        formset = SalesOrderItemFormSet(request.POST)
+        if form.is_valid() and formset.is_valid():
+            order = form.save(commit=False)
+            order.created_by = request.user
+            order.save()
+
+            formset.instance = order
+            formset.save()
+
+            # Check stock availability and warn (but don't block creation - just informs)
+            warnings = []
+            for item in order.items.all():
+                if item.item.current_stock < item.quantity:
+                    warnings.append(f"{item.item.name}: only {item.item.current_stock} in stock, order needs {item.quantity}")
+
+            if warnings:
+                messages.warning(request, f"Order {order.order_number} created, but stock may be insufficient: " + "; ".join(warnings))
+            else:
+                messages.success(request, f"Order {order.order_number} created successfully. Stock is sufficient for dispatch.")
+
+            return redirect('sales_order_detail', pk=order.pk)
+    else:
+        form = SalesOrderForm()
+        formset = SalesOrderItemFormSet()
+
+    return render(request, 'sales/sales_order_form.html', {
+        'form': form,
+        'formset': formset,
+    })
+
+
+@login_required
+def sales_order_detail(request, pk):
+    order = get_object_or_404(SalesOrder, pk=pk)
+    stock_check = []
+    for item in order.items.all():
+        stock_check.append({
+            'item': item,
+            'sufficient': item.item.current_stock >= item.quantity,
+        })
+    return render(request, 'sales/sales_order_detail.html', {'order': order, 'stock_check': stock_check})
+
+
+@login_required
+def sales_order_dispatch(request, pk):
+    order = get_object_or_404(SalesOrder, pk=pk)
+    order.status = 'dispatched'
+    order.save()
+    process_dispatch(order)
+    order.refresh_from_db()
+
+    if order.status == 'dispatched':
+        messages.success(request, f"Order {order.order_number} dispatched successfully. Stock updated.")
+    else:
+        messages.error(request, f"Dispatch blocked for {order.order_number} due to insufficient stock. See notes for details.")
+
+    return redirect('sales_order_detail', pk=order.pk)
+
+
+
+@role_required('sales')
+def customer_list(request):
+    customers = Customer.objects.order_by('name')
+    return render(request, 'sales/customer_list.html', {'customers': customers})
+
+
+@role_required('sales')
+def customer_create(request):
+    if request.method == 'POST':
+        form = CustomerForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Customer added successfully.")
+            return redirect('customer_list')
+    else:
+        form = CustomerForm()
+    return render(request, 'sales/customer_form.html', {'form': form})
+
+@role_required('sales')
+def customer_edit(request, pk):
+    customer = get_object_or_404(Customer, pk=pk)
+    if request.method == 'POST':
+        form = CustomerForm(request.POST, instance=customer)
+        if form.is_valid():
+            form.save()
+            messages.success(request, f"Customer {customer.name} updated successfully.")
+            return redirect('customer_list')
+    else:
+        form = CustomerForm(instance=customer)
+    return render(request, 'sales/customer_form.html', {'form': form, 'editing': True, 'customer': customer})
+
+
+@role_required('sales')
+def customer_toggle_active(request, pk):
+    customer = get_object_or_404(Customer, pk=pk)
+    if request.method == 'POST':
+        customer.is_active = not customer.is_active
+        customer.save()
+        status = "activated" if customer.is_active else "deactivated"
+        messages.success(request, f"Customer {customer.name} has been {status}.")
+    return redirect('customer_list')

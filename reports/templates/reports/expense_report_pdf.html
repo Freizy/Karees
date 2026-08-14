@@ -1,0 +1,27 @@
+{% extends 'reports/pdf_base.html' %}
+{% block pdf_content %}
+<h1>Expense Report</h1>
+<div class="meta">Range: {{ start_date }} to {{ end_date }}</div>
+
+<div class="summary-box"><div class="summary-label">Total Expenses</div><div class="summary-value">GHS {{ grand_total }}</div></div>
+
+<h3>By Category</h3>
+<table>
+    <thead><tr><th>Category</th><th>Count</th><th>Total</th></tr></thead>
+    <tbody>
+        {% for row in by_category %}
+        <tr><td>{{ row.category }}</td><td>{{ row.count }}</td><td>GHS {{ row.total }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<h3>All Expenses</h3>
+<table>
+    <thead><tr><th>#</th><th>Category</th><th>Description</th><th>Amount</th><th>Date</th></tr></thead>
+    <tbody>
+        {% for e in expenses %}
+        <tr><td>{{ e.expense_number }}</td><td>{{ e.get_category_display }}</td><td>{{ e.description }}</td><td>GHS {{ e.amount }}</td><td>{{ e.expense_date }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

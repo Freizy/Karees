@@ -1,0 +1,16 @@
+{% extends 'reports/pdf_base.html' %}
+{% block pdf_content %}
+<h1>Accounts Payable Report</h1>
+<div class="meta">Generated on: {% now "Y-m-d H:i" %}</div>
+
+<div class="summary-box"><div class="summary-label">Total Outstanding</div><div class="summary-value">GHS {{ total }}</div></div>
+
+<table>
+    <thead><tr><th>Receipt</th><th>Supplier</th><th>Item</th><th>Total Cost</th><th>Balance</th><th>Status</th></tr></thead>
+    <tbody>
+        {% for row in rows %}
+        <tr><td>{{ row.receipt.receipt_number }}</td><td>{{ row.receipt.supplier.name }}</td><td>{{ row.receipt.item.name }}</td><td>GHS {{ row.receipt.total_cost }}</td><td>GHS {{ row.balance }}</td><td>{{ row.receipt.get_payment_status_display }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

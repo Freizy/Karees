@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Quality Check - {{ batch.batch_number }}{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Quality Check — {{ batch.batch_number }}</h4>
+            </div>
+            <div class="card-body">
+                <p><strong>Product:</strong> {{ batch.finished_product.name }}</p>
+                <p><strong>Quantity Produced:</strong> {{ batch.quantity_produced }}</p>
+                <hr>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <div class="alert alert-info mt-3">
+                        Marking this as <strong>Fail</strong> will automatically reject this batch and block stock from being added. Marking as <strong>Pass</strong> will approve it and update stock immediately.
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Quality Check</button>
+                    <a href="{% url 'quality_check_queue' %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

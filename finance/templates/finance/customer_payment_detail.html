@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Payment {{ payment.payment_number }}{% endblock %}
+{% block content %}
+
+<h2>{{ payment.payment_number }}</h2>
+
+<div class="card mb-4">
+    <div class="card-header">Customer Payment (Accounts Receivable)</div>
+    <div class="card-body">
+        <table class="table table-borderless mb-0">
+            <tr><th>Customer:</th><td>{{ payment.customer.name }}</td></tr>
+            <tr><th>Sales Order:</th><td><a href="{% url 'sales_order_detail' payment.sales_order.pk %}">{{ payment.sales_order.order_number }}</a></td></tr>
+            <tr><th>Amount Paid:</th><td>GHS {{ payment.amount }}</td></tr>
+            <tr><th>Payment Method:</th><td>{{ payment.get_payment_method_display }}</td></tr>
+            <tr><th>Reference Code:</th><td>{{ payment.reference_code|default:"—" }}</td></tr>
+            <tr><th>Payment Date:</th><td>{{ payment.payment_date }}</td></tr>
+            <tr><th>Recorded By:</th><td>{{ payment.recorded_by }}</td></tr>
+            <tr><th>Notes:</th><td>{{ payment.notes|default:"—" }}</td></tr>
+        </table>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Related Sales Order Status</div>
+    <div class="card-body">
+        <p><strong>Total Amount:</strong> GHS {{ payment.sales_order.total_amount }}</p>
+        <p><strong>Balance Due:</strong> GHS {{ payment.sales_order.balance_due }}</p>
+        <p><strong>Payment Status:</strong> {{ payment.sales_order.get_payment_status_display }}</p>
+    </div>
+</div>
+
+<a href="{% url 'payment_list' %}" class="btn btn-secondary">← Back to payments</a>
+
+{% endblock %}

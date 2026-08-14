@@ -1,0 +1,99 @@
+{% extends 'base.html' %}
+<!-- title -->
+{% block title %}Production Report{% endblock %}
+<!-- content -->
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Production Summary</h2>
+    <a href="{% url 'production_report_pdf' %}?start={{ start_date|date:'Y-m-d' }}&end={{ end_date|date:'Y-m-d' }}" class="btn btn-outline-secondary">Export PDF</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <label class="form-label">From</label>
+        <input type="date" name="start" class="form-control" value="{{ start_date|date:'Y-m-d' }}">
+    </div>
+    <div class="col-auto">
+        <label class="form-label">To</label>
+        <input type="date" name="end" class="form-control" value="{{ end_date|date:'Y-m-d' }}">
+    </div>
+    <div class="col-auto align-self-end">
+        <button class="btn btn-primary">Filter</button>
+    </div>
+</form>
+
+<div class="row mb-3">
+    <div class="col-md-4"><div class="card"><div class="card-body"><h6 class="text-muted">Approved</h6><h4>{{ total_approved }}</h4></div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-body"><h6 class="text-muted">Rejected</h6><h4>{{ total_rejected }}</h4></div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-body"><h6 class="text-muted">In Progress / Hold</h6><h4>{{ total_pending }}</h4></div></div></div>
+</div>
+
+{{ chart_labels|json_script:"prod-chart-labels" }}
+{{ chart_values|json_script:"prod-chart-values" }}
+
+<div class="card mb-4">
+    <div class="card-header">Output by Product (Approved Only)</div>
+    <div class="card-body">
+        <canvas id="productionChart" height="90"></canvas>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Output by Product — Table</div>
+    <div class="card-body">
+        <table class="table table-sm">
+            <thead><tr><th>Product</th><th>Batches</th><th>Units Produced</th></tr></thead>
+            <tbody>
+                {% for row in by_product %}
+                <tr>
+                    <td>{{ row.finished_product__name }}</td>
+                    <td>{{ row.batch_count }}</td>
+                    <td>{{ row.total_qty }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="3" class="text-muted">No approved production in this range.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">All Batches in Range</div>
+    <div class="card-body">
+        <table class="table table-sm">
+            <thead><tr><th>Batch</th><th>Product</th><th>Qty</th><th>Date</th><th>Status</th></tr></thead>
+            <tbody>
+                {% for b in batches %}
+                <tr>
+                    <td>{{ b.batch_number }}</td>
+                    <td>{{ b.finished_product.name }}</td>
+                    <td>{{ b.quantity_produced }}</td>
+                    <td>{{ b.date_produced }}</td>
+                    <td>{{ b.get_status_display }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-muted">No batches in this range.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<a href="{% url 'reports_home' %}" class="btn btn-secondary mt-3">Back to reports</a>
+
+<script>
+const labels = JSON.parse(document.getElementById('prod-chart-labels').textContent);
+const values = JSON.parse(document.getElementById('prod-chart-values').textContent);
+new Chart(document.getElementById('productionChart'), {
+    type: 'bar',
+    data: {
+        labels: labels,
+        datasets: [{ label: 'Units Produced', data: values, backgroundColor: '#0d6efd' }]
+    },
+    options: { responsive: true, plugins: { legend: { display: false } } }
+});
+</script>
+
+{% endblock %}

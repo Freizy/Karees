@@ -1,0 +1,19 @@
+{% extends 'reports/pdf_base.html' %}
+{% block pdf_content %}
+<h1>Sales Summary Report</h1>
+<div class="meta">Range: {{ start_date }} to {{ end_date }}</div>
+
+<div class="summary-box"><div class="summary-label">Orders</div><div class="summary-value">{{ order_count }}</div></div>
+<div class="summary-box"><div class="summary-label">Total Sales</div><div class="summary-value">GHS {{ total_sales }}</div></div>
+<div class="summary-box"><div class="summary-label">Collected</div><div class="summary-value">GHS {{ total_collected }}</div></div>
+<div class="summary-box"><div class="summary-label">Outstanding</div><div class="summary-value">GHS {{ outstanding }}</div></div>
+
+<table>
+    <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
+    <tbody>
+        {% for o in orders %}
+        <tr><td>{{ o.order_number }}</td><td>{{ o.customer.name }}</td><td>{{ o.order_date }}</td><td>GHS {{ o.total_amount }}</td><td>GHS {{ o.amount_paid }}</td><td>GHS {{ o.balance_due }}</td><td>{{ o.get_status_display }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

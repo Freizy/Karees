@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Login - Karees ERP{% endblock %}
+
+{% block guest_content %}
+<div class="login-wrapper">
+    <div class="login-card">
+        <img src="{% static 'img/logo.png' %}" alt="Karees Foods">
+        <h5 class="text-center mb-1" style="color: var(--karees-navy);">Karees ERP</h5>
+        <p class="text-center text-muted mb-4" style="font-size:0.85rem;">the quality brand to trust</p>
+        <form method="post">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-gold w-100 mt-2">Sign In</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

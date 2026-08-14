@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% block title %}Payments{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Payments</h2>
+    <div>
+        <a href="{% url 'supplier_payment_create' %}" class="btn btn-primary">+ Record Supplier Payment</a>
+        <a href="{% url 'customer_payment_create' %}" class="btn btn-success">+ Record Customer Payment</a>
+    </div>
+</div>
+
+<ul class="nav nav-tabs mb-3" id="paymentTabs">
+    <li class="nav-item">
+        <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#supplier-tab">Supplier Payments (Payable)</button>
+    </li>
+    <li class="nav-item">
+        <button class="nav-link" data-bs-toggle="tab" data-bs-target="#customer-tab">Customer Payments (Receivable)</button>
+    </li>
+</ul>
+
+<div class="tab-content">
+    <div class="tab-pane fade show active" id="supplier-tab">
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Payment #</th>
+                            <th>Supplier</th>
+                            <th>Receipt #</th>
+                            <th>Amount Paid</th>
+                            <th>Receipt Balance Remaining</th>
+                            <th>Method</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in supplier_payments %}
+                        <tr onclick="window.location='{% url 'supplier_payment_detail' p.pk %}'" style="cursor:pointer;">
+                            <td>{{ p.payment_number }}</td>
+                            <td>{{ p.supplier.name }}</td>
+                            <td>{{ p.goods_receipt.receipt_number }}</td>
+                            <td>GHS {{ p.amount }}</td>
+                            <td>
+                                {% if p.goods_receipt.balance_due > 0 %}
+                                    <span class="text-danger">GHS {{ p.goods_receipt.balance_due }}</span>
+                                {% else %}
+                                    <span class="text-success">GHS 0.00</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ p.get_payment_method_display }}</td>
+                            <td>{{ p.payment_date }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" class="text-center text-muted">No supplier payments recorded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="tab-pane fade" id="customer-tab">
+        <div class="card">
+            <div class="card-body">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Payment #</th>
+                            <th>Customer</th>
+                            <th>Order #</th>
+                            <th>Amount Paid</th>
+                            <th>Order Balance Remaining</th>
+                            <th>Method</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for p in customer_payments %}
+                        <tr onclick="window.location='{% url 'customer_payment_detail' p.pk %}'" style="cursor:pointer;">
+                            <td>{{ p.payment_number }}</td>
+                            <td>{{ p.customer.name }}</td>
+                            <td>{{ p.sales_order.order_number }}</td>
+                            <td>GHS {{ p.amount }}</td>
+                            <td>
+                                {% if p.sales_order.balance_due > 0 %}
+                                    <span class="text-danger">GHS {{ p.sales_order.balance_due }}</span>
+                                {% else %}
+                                    <span class="text-success">GHS 0.00</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ p.get_payment_method_display }}</td>
+                            <td>{{ p.payment_date }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="7" class="text-center text-muted">No customer payments recorded yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Quality Check Queue{% endblock %}
+{% block content %}
+
+<h2 class="mb-4">Quality Check Queue</h2>
+
+<div class="card mb-4">
+    <div class="card-header">Goods Receipts Awaiting Inspection</div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Receipt #</th>
+                    <th>Supplier</th>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Date Received</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for receipt in pending_receipts %}
+                <tr>
+                    <td>{{ receipt.receipt_number }}</td>
+                    <td>{{ receipt.supplier.name }}</td>
+                    <td>{{ receipt.item.name }}</td>
+                    <td>{{ receipt.quantity }} {{ receipt.item.unit_of_measure }}</td>
+                    <td>{{ receipt.date_received }}</td>
+                    <td><a href="{% url 'goods_receipt_quality_check_create' receipt.pk %}" class="btn btn-sm btn-primary">Perform Check</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-center text-muted">Nothing pending — all caught up.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Production Batches Awaiting Inspection</div>
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Batch #</th>
+                    <th>Product</th>
+                    <th>Quantity Produced</th>
+                    <th>Date Produced</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for batch in pending_batches %}
+                <tr>
+                    <td>{{ batch.batch_number }}</td>
+                    <td>{{ batch.finished_product.name }}</td>
+                    <td>{{ batch.quantity_produced }}</td>
+                    <td>{{ batch.date_produced }}</td>
+                    <td><a href="{% url 'production_batch_quality_check_create' batch.pk %}" class="btn btn-sm btn-primary">Perform Check</a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-center text-muted">Nothing pending — all caught up.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

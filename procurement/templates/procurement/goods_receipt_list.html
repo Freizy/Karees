@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Goods Receipts{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Goods Receipts</h2>
+    <a href="{% url 'goods_receipt_create' %}" class="btn btn-primary">+ New Receipt</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Receipt #</th>
+                    <th>Supplier</th>
+                    <th>Item</th>
+                    <th>Quantity</th>
+                    <th>Total Cost</th>
+                    <th>Balance Due</th>
+                    <th>Date</th>
+                    <th>Quality Status</th>
+                    <th>Payment Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for receipt in receipts %}
+                <tr class="clickable-row" data-href="{% url 'goods_receipt_detail' receipt.pk %}">
+                    <td>{{ receipt.receipt_number }}</td>
+                    <td>{{ receipt.supplier.name }}</td>
+                    <td>{{ receipt.item.name }}</td>
+                    <td>{{ receipt.quantity }} {{ receipt.item.unit_of_measure }}</td>
+                    <td>GHS {{ receipt.total_cost }}</td>
+                    <td>
+                        {% if receipt.balance_due > 0 %}
+                        <span class="text-danger fw-bold">GHS {{ receipt.balance_due }}</span>
+                        {% else %}
+                        <span class="text-success">GHS 0.00</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ receipt.date_received }}</td>
+                    <td>
+                        {% if receipt.quality_status == 'approved' %}
+                        <span class="badge bg-success">Approved</span>
+                        {% elif receipt.quality_status == 'rejected' %}
+                        <span class="badge bg-danger">Rejected</span>
+                        {% else %}
+                        <span class="badge bg-secondary">Pending</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if receipt.payment_status == 'paid' %}
+                        <span class="badge bg-success">Paid</span>
+                        {% elif receipt.payment_status == 'partially_paid' %}
+                        <span class="badge bg-warning text-dark">Partial</span>
+                        {% else %}
+                        <span class="badge bg-danger">Unpaid</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="9" class="text-center text-muted">No goods receipts recorded yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+document.querySelectorAll('.clickable-row').forEach(function(row) {
+    row.style.cursor = 'pointer';
+    row.addEventListener('click', function() {
+        window.location = row.dataset.href;
+    });
+});
+</script>
+
+{% endblock %}

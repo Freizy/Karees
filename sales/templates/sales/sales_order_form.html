@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}New Sales Order{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">New Sales Order</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+
+                    <hr>
+                    <h5>Order Items</h5>
+                    {{ formset.management_form }}
+
+                    <table class="table" id="order-items-table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Unit Price (GHS)</th>
+                                <th>Remove</th>
+                            </tr>
+                        </thead>
+                        <tbody id="order-item-rows">
+                            {% for item_form in formset %}
+                            <tr class="order-item-row">
+                                <td>{{ item_form.item }}</td>
+                                <td>{{ item_form.quantity }}</td>
+                                <td>{{ item_form.unit_price }}</td>
+                                <td>
+                                    {% if item_form.DELETE %}
+                                        {{ item_form.DELETE }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                    <button type="button" id="add-row-btn" class="btn btn-outline-secondary btn-sm mb-3">+ Add Another Product</button>
+                    <br>
+                    <button type="submit" class="btn btn-primary">Save Order</button>
+                    <a href="{% url 'sales_order_list' %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<table style="display:none;">
+    <tbody id="empty-form-template">
+        <tr class="order-item-row">
+            <td>{{ formset.empty_form.item }}</td>
+            <td>{{ formset.empty_form.quantity }}</td>
+            <td>{{ formset.empty_form.unit_price }}</td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const addBtn = document.getElementById('add-row-btn');
+    const totalFormsInput = document.querySelector('#id_items-TOTAL_FORMS');
+    const rowsContainer = document.getElementById('order-item-rows');
+    const emptyTemplate = document.getElementById('empty-form-template').innerHTML;
+
+    addBtn.addEventListener('click', function() {
+        let currentFormCount = parseInt(totalFormsInput.value);
+        let newRowHtml = emptyTemplate.replace(/__prefix__/g, currentFormCount);
+        rowsContainer.insertAdjacentHTML('beforeend', newRowHtml);
+        totalFormsInput.value = currentFormCount + 1;
+    });
+});
+</script>
+
+{% endblock %}

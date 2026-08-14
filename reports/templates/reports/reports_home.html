@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+<!-- title -->
+{% block title %}Reports{% endblock %}
+<!-- content -->
+{% block content %}
+
+<h2 class="mb-4">Reports</h2>
+
+<div class="row">
+    {% if role == 'admin' or role == 'manager' or role == 'warehouse' %}
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Inventory Stock</h5>
+                <p class="card-text text-muted">Current stock, low-stock items, and estimated stock value.</p>
+                <a href="{% url 'inventory_report' %}" class="btn btn-primary btn-sm">Open</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if role == 'admin' or role == 'manager' or role == 'production' %}
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Production Summary</h5>
+                <p class="card-text text-muted">Batches and output by product for a date range.</p>
+                <a href="{% url 'production_report' %}" class="btn btn-primary btn-sm">Open</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if role == 'admin' or role == 'manager' or role == 'lab' %}
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Quality Performance</h5>
+                <p class="card-text text-muted">Pass / fail rates for incoming goods and finished batches.</p>
+                <a href="{% url 'quality_report' %}" class="btn btn-primary btn-sm">Open</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if role == 'admin' or role == 'manager' or role == 'sales' or role == 'accountant' %}
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Sales Summary</h5>
+                <p class="card-text text-muted">Orders, collections, and outstanding balances.</p>
+                <a href="{% url 'sales_report' %}" class="btn btn-primary btn-sm">Open</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if role == 'admin' or role == 'manager' or role == 'accountant' %}
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Accounts Payable</h5>
+                <p class="card-text text-muted">What we still owe suppliers, by receipt.</p>
+                <a href="{% url 'payables_report' %}" class="btn btn-primary btn-sm">Open</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Accounts Receivable</h5>
+                <p class="card-text text-muted">What customers still owe us, by order.</p>
+                <a href="{% url 'receivables_report' %}" class="btn btn-primary btn-sm">Open</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Expenses</h5>
+                <p class="card-text text-muted">Operating costs grouped by category.</p>
+                <a href="{% url 'expense_report' %}" class="btn btn-primary btn-sm">Open</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

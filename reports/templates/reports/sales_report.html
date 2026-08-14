@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+<!-- title -->
+{% block title %}Sales Report{% endblock %}
+<!-- content -->
+{% block content %}
+
+<h2 class="mb-3">Sales Summary</h2>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div></div>
+  <a href="{% url 'sales_report_pdf' %}" class="btn btn-outline-secondary"
+    >Export PDF</a
+  >
+</div>
+
+<form method="get" class="row g-2 mb-3">
+  <div class="col-auto">
+    <label class="form-label">From</label>
+    <input
+      type="date"
+      name="start"
+      class="form-control"
+      value="{{ start_date|date:'Y-m-d' }}"
+    />
+  </div>
+  <div class="col-auto">
+    <label class="form-label">To</label>
+    <input
+      type="date"
+      name="end"
+      class="form-control"
+      value="{{ end_date|date:'Y-m-d' }}"
+    />
+  </div>
+  <div class="col-auto align-self-end">
+    <button class="btn btn-primary">Filter</button>
+  </div>
+</form>
+
+<div class="row mb-3">
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body">
+        <h6 class="text-muted">Orders</h6>
+        <h4>{{ order_count }}</h4>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body">
+        <h6 class="text-muted">Total Sales</h6>
+        <h4>GHS {{ total_sales }}</h4>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body">
+        <h6 class="text-muted">Collected</h6>
+        <h4 class="text-success">GHS {{ total_collected }}</h4>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card">
+      <div class="card-body">
+        <h6 class="text-muted">Outstanding</h6>
+        <h4 class="text-danger">GHS {{ outstanding }}</h4>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body">
+    <table class="table table-sm">
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Customer</th>
+          <th>Date</th>
+          <th>Total</th>
+          <th>Paid</th>
+          <th>Balance</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td>{{ o.order_number }}</td>
+          <td>{{ o.customer.name }}</td>
+          <td>{{ o.order_date }}</td>
+          <td>GHS {{ o.total_amount }}</td>
+          <td>GHS {{ o.amount_paid }}</td>
+          <td>GHS {{ o.balance_due }}</td>
+          <td>{{ o.get_status_display }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="7" class="text-muted">No orders in this range.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<a href="{% url 'reports_home' %}" class="btn btn-secondary mt-3"
+  >Back to reports</a
+>
+
+{% endblock %}

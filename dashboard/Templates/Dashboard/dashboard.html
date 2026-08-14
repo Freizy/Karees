@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+<!-- title -->
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+<!-- content -->
+{% block content %}
+
+{% if show_finance_summary %}
+<div class="row mb-4 g-3">
+    <div class="col-md-6">
+        <div class="stat-card navy">
+            <i class="bi bi-arrow-up-circle"></i>
+            <div class="stat-label">Total Payables — We Owe Suppliers</div>
+            <div class="stat-value">GHS {{ total_payables }}</div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="stat-card gold">
+            <i class="bi bi-arrow-down-circle"></i>
+            <div class="stat-label">Total Receivables — Owed To Us</div>
+            <div class="stat-value">GHS {{ total_receivables }}</div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if low_stock_items %}
+<div class="alert alert-warning d-flex align-items-start gap-2">
+    <i class="bi bi-exclamation-triangle-fill mt-1"></i>
+    <div>
+        <strong>Low Stock Alert</strong>
+        <ul class="mb-0 mt-1">
+            {% for item in low_stock_items %}
+            <li>{{ item.name }} — Current: {{ item.current_stock }} {{ item.unit_of_measure }} (Reorder level: {{ item.reorder_level }})</li>
+            {% endfor %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header"><i class="bi bi-box-seam me-2"></i>Finished Goods Stock</div>
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Product</th><th>Stock</th></tr></thead>
+                    <tbody>
+                        {% for item in finished_goods %}
+                        <tr><td>{{ item.name }}</td><td>{{ item.current_stock }} {{ item.unit_of_measure }}</td></tr>
+                        {% empty %}
+                        <tr><td colspan="2" class="text-muted">No finished goods yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card mb-4">
+            <div class="card-header"><i class="bi bi-basket me-2"></i>Raw Material Stock</div>
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Material</th><th>Stock</th></tr></thead>
+                    <tbody>
+                        {% for item in raw_materials %}
+                        <tr><td>{{ item.name }}</td><td>{{ item.current_stock }} {{ item.unit_of_measure }}</td></tr>
+                        {% empty %}
+                        <tr><td colspan="2" class="text-muted">No raw materials yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'reports/pdf_base.html' %}
+{% block pdf_content %}
+<h1>Quality Performance Report</h1>
+<div class="meta">Range: {{ start_date }} to {{ end_date }}</div>
+
+<div class="summary-box"><div class="summary-label">Total Checks</div><div class="summary-value">{{ totals.total|default:0 }}</div></div>
+<div class="summary-box"><div class="summary-label">Passed</div><div class="summary-value">{{ totals.passed|default:0 }}</div></div>
+<div class="summary-box"><div class="summary-label">Failed</div><div class="summary-value">{{ totals.failed|default:0 }}</div></div>
+<div class="summary-box"><div class="summary-label">Pass Rate</div><div class="summary-value">{{ pass_rate|floatformat:1 }}%</div></div>
+
+<table>
+    <thead><tr><th>Date</th><th>Type</th><th>Item</th><th>Parameter</th><th>Result</th><th>Checked By</th></tr></thead>
+    <tbody>
+        {% for c in checks %}
+        <tr><td>{{ c.date_checked }}</td><td>{{ c.get_check_type_display }}</td><td>{{ c.item.name }}</td><td>{{ c.parameter }}</td><td>{{ c.get_result_display }}</td><td>{{ c.checked_by }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

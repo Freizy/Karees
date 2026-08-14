@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}New Production Batch{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-9">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">New Production Batch</h4>
+            </div>
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+
+                    <hr>
+                    <h5>Materials Used</h5>
+                    {{ formset.management_form }}
+
+                    <table class="table" id="consumption-table">
+                        <thead>
+                            <tr>
+                                <th>Item</th>
+                                <th>Quantity Used</th>
+                                <th>Remove</th>
+                            </tr>
+                        </thead>
+                        <tbody id="consumption-rows">
+                            {% for consumption_form in formset %}
+                            <tr class="consumption-row">
+                                <td>{{ consumption_form.item }}</td>
+                                <td>{{ consumption_form.quantity_used }}</td>
+                                <td>
+                                    {% if consumption_form.DELETE %}
+                                        {{ consumption_form.DELETE }}
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                    <button type="button" id="add-row-btn" class="btn btn-outline-secondary btn-sm mb-3">+ Add Another Item</button>
+                    <br>
+                    <button type="submit" class="btn btn-primary">Save Batch</button>
+                    <a href="{% url 'production_batch_list' %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden template row for JavaScript to clone -->
+<table style="display:none;">
+    <tbody id="empty-form-template">
+        <tr class="consumption-row">
+            <td>{{ formset.empty_form.item }}</td>
+            <td>{{ formset.empty_form.quantity_used }}</td>
+            <td></td>
+        </tr>
+    </tbody>
+</table>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const addBtn = document.getElementById('add-row-btn');
+    const totalFormsInput = document.querySelector('#id_productionconsumption_set-TOTAL_FORMS');
+    const rowsContainer = document.getElementById('consumption-rows');
+    const emptyTemplate = document.getElementById('empty-form-template').innerHTML;
+
+    addBtn.addEventListener('click', function() {
+        let currentFormCount = parseInt(totalFormsInput.value);
+        let newRowHtml = emptyTemplate.replace(/__prefix__/g, currentFormCount);
+        rowsContainer.insertAdjacentHTML('beforeend', newRowHtml);
+        totalFormsInput.value = currentFormCount + 1;
+    });
+});
+</script>
+
+{% endblock %}

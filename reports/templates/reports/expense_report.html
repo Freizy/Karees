@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+<!-- title -->
+{% block title %}Expense Report{% endblock %}
+<!-- content -->
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Expense Report</h2>
+    <a href="{% url 'expense_report_pdf' %}?start={{ start_date|date:'Y-m-d' }}&end={{ end_date|date:'Y-m-d' }}" class="btn btn-outline-secondary">Export PDF</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <label class="form-label">From</label>
+        <input type="date" name="start" class="form-control" value="{{ start_date|date:'Y-m-d' }}">
+    </div>
+    <div class="col-auto">
+        <label class="form-label">To</label>
+        <input type="date" name="end" class="form-control" value="{{ end_date|date:'Y-m-d' }}">
+    </div>
+    <div class="col-auto align-self-end">
+        <button class="btn btn-primary">Filter</button>
+    </div>
+</form>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h6 class="text-muted">Total Expenses</h6>
+        <h3>GHS {{ grand_total }}</h3>
+    </div>
+</div>
+
+{{ chart_labels|json_script:"exp-chart-labels" }}
+{{ chart_values|json_script:"exp-chart-values" }}
+
+<div class="row mb-4">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header">By Category</div>
+            <div class="card-body">
+                <canvas id="expenseChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-7">
+        <div class="card h-100">
+            <div class="card-header">By Category — Table</div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <thead><tr><th>Category</th><th>Count</th><th>Total</th></tr></thead>
+                    <tbody>
+                        {% for row in by_category %}
+                        <tr>
+                            <td>{{ row.category }}</td>
+                            <td>{{ row.count }}</td>
+                            <td>GHS {{ row.total }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-muted">No expenses in this range.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">All Expenses in Range</div>
+    <div class="card-body">
+        <table class="table table-sm">
+            <thead>
+                <tr><th>#</th><th>Category</th><th>Description</th><th>Amount</th><th>Date</th></tr>
+            </thead>
+            <tbody>
+                {% for e in expenses %}
+                <tr>
+                    <td>{{ e.expense_number }}</td>
+                    <td>{{ e.get_category_display }}</td>
+                    <td>{{ e.description }}</td>
+                    <td>GHS {{ e.amount }}</td>
+                    <td>{{ e.expense_date }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="5" class="text-muted">No expenses in this range.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<a href="{% url 'reports_home' %}" class="btn btn-secondary mt-3">Back to reports</a>
+
+<script>
+const expLabels = JSON.parse(document.getElementById('exp-chart-labels').textContent);
+const expValues = JSON.parse(document.getElementById('exp-chart-values').textContent);
+new Chart(document.getElementById('expenseChart'), {
+    type: 'pie',
+    data: {
+        labels: expLabels,
+        datasets: [{
+            data: expValues,
+            backgroundColor: ['#0d6efd', '#dc3545', '#198754', '#ffc107', '#6f42c1', '#20c997', '#fd7e14']
+        }]
+    }
+});
+</script>
+
+{% endblock %}

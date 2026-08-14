@@ -1,0 +1,16 @@
+{% extends 'reports/pdf_base.html' %}
+{% block pdf_content %}
+<h1>Accounts Receivable Report</h1>
+<div class="meta">Generated on: {% now "Y-m-d H:i" %}</div>
+
+<div class="summary-box"><div class="summary-label">Total Outstanding</div><div class="summary-value">GHS {{ total }}</div></div>
+
+<table>
+    <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Balance</th><th>Status</th></tr></thead>
+    <tbody>
+        {% for row in rows %}
+        <tr><td>{{ row.order.order_number }}</td><td>{{ row.order.customer.name }}</td><td>{{ row.order.order_date }}</td><td>GHS {{ row.order.total_amount }}</td><td>GHS {{ row.balance }}</td><td>{{ row.order.get_payment_status_display }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

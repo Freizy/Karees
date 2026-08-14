@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}Quality Check - {{ receipt.receipt_number }}{% endblock %}
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="mb-0">Quality Check — {{ receipt.receipt_number }}</h4>
+            </div>
+            <div class="card-body">
+                <p><strong>Supplier:</strong> {{ receipt.supplier.name }}</p>
+                <p><strong>Item:</strong> {{ receipt.item.name }}</p>
+                <p><strong>Quantity:</strong> {{ receipt.quantity }} {{ receipt.item.unit_of_measure }}</p>
+                <hr>
+                <form method="post">
+                    {% csrf_token %}
+                    {{ form|crispy }}
+                    <div class="alert alert-info mt-3">
+                        Marking this as <strong>Fail</strong> will automatically reject this receipt and block stock from being added. Marking as <strong>Pass</strong> will approve it and update stock immediately.
+                    </div>
+                    <button type="submit" class="btn btn-primary">Submit Quality Check</button>
+                    <a href="{% url 'quality_check_queue' %}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Batch {{ batch.batch_number }}{% endblock %}
+{% block content %}
+
+<h2>{{ batch.batch_number }}</h2>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <table class="table table-borderless mb-0">
+            <tr><th>Product:</th><td>{{ batch.finished_product.name }}</td></tr>
+            <tr><th>Quantity Produced:</th><td>{{ batch.quantity_produced }}</td></tr>
+            <tr><th>Date:</th><td>{{ batch.date_produced }}</td></tr>
+            <tr><th>Supervised By:</th><td>{{ batch.supervised_by }}</td></tr>
+            <tr><th>Status:</th><td>{{ batch.get_status_display }}</td></tr>
+            <tr><th>Notes:</th><td>{{ batch.notes|default:"—" }}</td></tr>
+        </table>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Materials Consumed</div>
+    <div class="card-body">
+        <table class="table table-sm">
+            <thead><tr><th>Item</th><th>Quantity Used</th></tr></thead>
+            <tbody>
+                {% for c in batch.consumptions.all %}
+                <tr><td>{{ c.item.name }}</td><td>{{ c.quantity_used }} {{ c.item.unit_of_measure }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if batch.quality_check %}
+<div class="card mb-4">
+    <div class="card-header">Quality Check</div>
+    <div class="card-body">
+        <p><strong>Parameter:</strong> {{ batch.quality_check.parameter }}</p>
+        <p><strong>Result:</strong>
+            {% if batch.quality_check.result == 'pass' %}
+                <span class="badge bg-success">Pass</span>
+            {% else %}
+                <span class="badge bg-danger">{{ batch.quality_check.get_result_display }}</span>
+            {% endif %}
+        </p>
+        <p><strong>Checked By:</strong> {{ batch.quality_check.checked_by }} on {{ batch.quality_check.date_checked }}</p>
+    </div>
+</div>
+{% else %}
+<div class="alert alert-warning d-flex justify-content-between align-items-center">
+    <span>No quality check recorded yet. Stock will not update until this passes inspection.</span>
+    <a href="{% url 'production_batch_quality_check_create' batch.pk %}" class="btn btn-sm btn-primary">Perform Check</a>
+</div>
+{% endif %}
+
+<a href="{% url 'production_batch_list' %}" class="btn btn-secondary">← Back to list</a>
+
+{% endblock %}

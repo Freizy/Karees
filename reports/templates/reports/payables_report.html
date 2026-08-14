@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+<!-- title -->
+{% block title %}Payables Report{% endblock %}
+<!-- content -->
+{% block content %}
+
+<h2 class="mb-3">Accounts Payable</h2>
+<p class="text-muted">Unpaid and partially paid supplier receipts.</p>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2>Payables Report</h2>
+  <a href="{% url 'payables_report_pdf' %}" class="btn btn-outline-secondary">Export PDF</a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body">
+        <h6 class="text-muted">Total Outstanding</h6>
+        <h3 class="text-danger">GHS {{ total }}</h3>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-sm">
+            <thead>
+                <tr><th>Receipt</th><th>Supplier</th><th>Item</th><th>Total Cost</th><th>Balance</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                {% for row in rows %}
+                <tr>
+                    <td>{{ row.receipt.receipt_number }}</td>
+                    <td>{{ row.receipt.supplier.name }}</td>
+                    <td>{{ row.receipt.item.name }}</td>
+                    <td>GHS {{ row.receipt.total_cost }}</td>
+                    <td class="text-danger fw-bold">GHS {{ row.balance }}</td>
+                    <td>{{ row.receipt.get_payment_status_display }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-muted">Nothing outstanding.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<a href="{% url 'reports_home' %}" class="btn btn-secondary mt-3">Back to reports</a>
+
+{% endblock %}

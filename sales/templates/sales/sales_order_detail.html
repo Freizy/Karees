@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Order {{ order.order_number }}{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>{{ order.order_number }}</h2>
+    {% if order.status != 'dispatched' and order.status != 'cancelled' %}
+    <form method="post" action="{% url 'sales_order_dispatch' order.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-success">Dispatch Order</button>
+    </form>
+    {% endif %}
+</div>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <table class="table table-borderless mb-0">
+            <tr><th>Customer:</th><td>{{ order.customer.name }}</td></tr>
+            <tr><th>Order Date:</th><td>{{ order.order_date }}</td></tr>
+            <tr><th>Status:</th><td>{{ order.get_status_display }}</td></tr>
+            <tr><th>Payment Status:</th><td>{{ order.get_payment_status_display }}</td></tr>
+            <tr><th>Total Amount:</th><td>GHS {{ order.total_amount }}</td></tr>
+            <tr><th>Amount Paid:</th><td>GHS {{ order.amount_paid }}</td></tr>
+            <tr><th>Balance Due:</th><td>GHS {{ order.balance_due }}</td></tr>
+            <tr><th>Notes:</th><td>{{ order.notes|linebreaksbr|default:"—" }}</td></tr>
+        </table>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header">Order Items & Stock Availability</div>
+    <div class="card-body">
+        <table class="table table-sm">
+            <thead><tr><th>Product</th><th>Qty Ordered</th><th>Unit Price</th><th>Subtotal</th><th>Stock Status</th></tr></thead>
+            <tbody>
+                {% for check in stock_check %}
+                <tr>
+                    <td>{{ check.item.item.name }}</td>
+                    <td>{{ check.item.quantity }}</td>
+                    <td>GHS {{ check.item.unit_price }}</td>
+                    <td>GHS {{ check.item.subtotal }}</td>
+                    <td>
+                        {% if check.sufficient %}
+                            <span class="badge bg-success">In Stock ({{ check.item.item.current_stock }} available)</span>
+                        {% else %}
+                            <span class="badge bg-danger">Insufficient ({{ check.item.item.current_stock }} available)</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<a href="{% url 'sales_order_list' %}" class="btn btn-secondary">← Back to list</a>
+
+{% endblock %}

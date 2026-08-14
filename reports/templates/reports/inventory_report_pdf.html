@@ -1,0 +1,33 @@
+{% extends 'reports/pdf_base.html' %}
+{% block pdf_content %}
+<h1>Inventory Stock Report</h1>
+<div class="meta">Generated on: {% now "Y-m-d H:i" %}</div>
+
+<div class="summary-box">
+    <div class="summary-label">Estimated Stock Value</div>
+    <div class="summary-value">GHS {{ stock_value }}</div>
+</div>
+<div class="summary-box">
+    <div class="summary-label">Low Stock Items</div>
+    <div class="summary-value">{{ low_stock_count }}</div>
+</div>
+
+<table>
+    <thead>
+        <tr><th>SKU</th><th>Name</th><th>Type</th><th>Stock</th><th>Reorder Level</th><th>Unit Cost</th><th>Value</th></tr>
+    </thead>
+    <tbody>
+        {% for row in rows %}
+        <tr>
+            <td>{{ row.item.sku }}</td>
+            <td>{{ row.item.name }}</td>
+            <td>{{ row.item.get_item_type_display }}</td>
+            <td>{{ row.item.current_stock }} {{ row.item.unit_of_measure }}</td>
+            <td>{{ row.item.reorder_level }}</td>
+            <td>GHS {{ row.item.unit_cost }}</td>
+            <td>GHS {{ row.value }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
