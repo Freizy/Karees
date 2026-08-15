@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Employees{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2><i class="bi bi-people me-2"></i>Employees</h2>
+  <a href="{% url 'admin:auth_user_add' %}" class="btn btn-primary" target="_blank">
+    <i class="bi bi-person-plus-fill me-1"></i>Add Employee
+  </a>
+</div>
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <table class="table table-sm table-hover">
+      <thead>
+        <tr>
+          <th>Username</th><th>Role</th><th>Department</th><th>Position</th><th>Hire Date</th><th>Status</th><th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for profile in employees %}
+        <tr>
+          <td>{{ profile.user.get_full_name|default:profile.user.username }}</td>
+          <td>{{ profile.get_role_display }}</td>
+          <td>{{ profile.department.name|default:"—" }}</td>
+          <td>{{ profile.position|default:"—" }}</td>
+          <td>{{ profile.hire_date|default:"—" }}</td>
+          <td>
+            {% if profile.is_active_staff %}
+              <span class="badge bg-success">Active</span>
+            {% else %}
+              <span class="badge bg-secondary">Inactive</span>
+            {% endif %}
+          </td>
+          <td class="d-flex gap-1">
+            <a href="{% url 'hr_employee_edit' profile.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a>
+            <form method="post" action="{% url 'hr_employee_toggle_active' profile.pk %}">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-power"></i></button>
+            </form>
+          </td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="7" class="text-muted">No employees found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+<a href="{% url 'hr_dashboard' %}" class="btn btn-secondary mt-3">← Back to HR Dashboard</a>
+{% endblock %}

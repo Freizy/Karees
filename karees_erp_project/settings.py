@@ -51,7 +51,8 @@ INSTALLED_APPS = [
     'crispy_forms',
     'crispy_bootstrap5',
     'dashboard',
-    'reports'
+    'reports',
+    'hr',
 ]
 
 CRISPY_ALLOWED_TEMPLATE_PACKS = "bootstrap5"

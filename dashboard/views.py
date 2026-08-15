@@ -1,11 +1,17 @@
+from datetime import date
+
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
 from django.db.models import F
+
 from inventory.models import InventoryItem
 from procurement.models import GoodsReceipt
 from sales.models import SalesOrder
+from hr.models import Attendance
+from hr.utils import close_stale_attendance, get_active_leave
 
 FINANCE_VISIBLE_ROLES = ['admin', 'manager', 'accountant']
+
 
 @login_required
 def dashboard_view(request):
@@ -13,11 +19,19 @@ def dashboard_view(request):
     finished_goods = InventoryItem.objects.filter(item_type='finished_good', is_active=True)
     raw_materials = InventoryItem.objects.filter(item_type='raw_material', is_active=True)
 
+    # --- Attendance widget data ---
+    close_stale_attendance(user=request.user)
+    today = date.today()
+    today_attendance = Attendance.objects.filter(user=request.user, date=today).first()
+    active_leave = get_active_leave(request.user, today)
+
     context = {
         'low_stock_items': low_stock_items,
         'finished_goods': finished_goods,
         'raw_materials': raw_materials,
         'show_finance_summary': False,
+        'today_attendance': today_attendance,
+        'active_leave': active_leave,
     }
 
     try:

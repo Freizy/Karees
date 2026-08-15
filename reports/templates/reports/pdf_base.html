@@ -45,6 +45,80 @@
         font-size: 14px;
         font-weight: bold;
       }
+      .brand-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #ddd;
+      }
+      .brand-logo {
+        width: 46px;
+        height: 46px;
+        object-fit: contain;
+      }
+      .brand-name {
+        font-size: 20px;
+        font-weight: bold;
+        color: #1e2d3d;
+        margin: 0;
+      }
+      .brand-subtitle {
+        font-size: 10px;
+        color: #666;
+        letter-spacing: 0.8px;
+        text-transform: uppercase;
+      }
+      .watermark {
+        position: fixed;
+        top: 40%;
+        left: 50%;
+        transform: translate(-50%, -50%) rotate(-35deg);
+        font-size: 52px;
+        color: rgba(30, 45, 61, 0.08);
+        font-weight: bold;
+        letter-spacing: 1.2px;
+        z-index: 0;
+        pointer-events: none;
+      }
+      .invoice-shell {
+        position: relative;
+        z-index: 1;
+      }
+      .totals-wrap {
+        width: 260px;
+        margin-left: auto;
+        margin-top: 10px;
+      }
+      .totals-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+      }
+      .totals-table td {
+        border: 1px solid #d9d9d9;
+        padding: 8px 10px;
+      }
+      .totals-table td.label {
+        background: #f5f5f5;
+        font-weight: bold;
+        color: #333;
+      }
+      .totals-table td.amount {
+        text-align: right;
+        font-weight: bold;
+      }
+      .invoice-footer {
+        margin-top: 28px;
+        padding-top: 12px;
+        border-top: 1px solid #ddd;
+        font-size: 10px;
+        color: #555;
+      }
+      .invoice-footer strong {
+        color: #222;
+      }
     </style>
   </head>
   <body>

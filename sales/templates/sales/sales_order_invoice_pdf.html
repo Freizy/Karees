@@ -1,0 +1,70 @@
+{% extends 'reports/pdf_base.html' %}
+{% block pdf_content %}
+<div class="invoice-shell">
+  <div class="brand-header">
+    <img src="{{ logo_data_uri|default:'/static/img/logo.png' }}" alt="Karees Foods" class="brand-logo" />
+    <div>
+      <div class="brand-name">Karees Foods</div>
+      <div class="brand-subtitle">ERP Invoice</div>
+    </div>
+  </div>
+
+  <h1>Invoice</h1>
+  <div class="meta">
+    Order: {{ order.order_number }} &nbsp;|&nbsp; Date: {{ order.order_date }}
+  </div>
+
+  <div style="margin-bottom: 18px">
+    <div><strong>Bill To:</strong> {{ order.customer.name }}</div>
+    <div><strong>Phone:</strong> {{ order.customer.phone|default:"-" }}</div>
+    <div><strong>Location:</strong> {{ order.customer.location|default:"-" }}</div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Item</th>
+        <th>Qty</th>
+        <th>Unit Price</th>
+        <th>Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>{{ item.item.name }}</td>
+        <td>{{ item.quantity }}</td>
+        <td>GHS {{ item.unit_price }}</td>
+        <td>GHS {{ item.subtotal }}</td>
+      </tr>
+      {% empty %}
+      <tr>
+        <td colspan="4">No items recorded for this order.</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <div class="totals-wrap">
+    <table class="totals-table">
+      <tr>
+        <td class="label">Total</td>
+        <td class="amount">GHS {{ order.total_amount }}</td>
+      </tr>
+      <tr>
+        <td class="label">Paid</td>
+        <td class="amount">GHS {{ order.amount_paid }}</td>
+      </tr>
+      <tr>
+        <td class="label">Balance</td>
+        <td class="amount">GHS {{ order.balance_due }}</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="invoice-footer">
+    <div><strong>Payment Terms:</strong> Full settlement as agreed; balance due upon delivery.</div>
+    <div><strong>Note:</strong> This invoice is issued for dispatched goods and is valid as a payment record.</div>
+  </div>
+</div>
+{% endblock %}

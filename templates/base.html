@@ -61,6 +61,11 @@
 
             <div class="sidebar-section-label">Insights</div>
             <li><a class="nav-link" href="{% url 'reports_home' %}"><i class="bi bi-bar-chart-line"></i> Reports</a></li>
+
+            {% if role == 'admin' or role == 'manager' %}
+            <div class="sidebar-section-label">People</div>
+            <li><a class="nav-link" href="{% url 'hr_dashboard' %}"><i class="bi bi-people-fill"></i> HR</a></li>
+            {% endif %}
         </ul>
     </aside>
 

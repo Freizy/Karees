@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+{% block title %}Generate Payroll{% endblock %}
+{% block content %}
+<h2 class="mb-3">Generate Payroll</h2>
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_p }}
+      <button type="submit" class="btn btn-primary">Generate</button>
+      <a href="{% url 'hr_payroll_list' %}" class="btn btn-secondary">Cancel</a>
+    </form>
+  </div>
+</div>
+{% endblock %}

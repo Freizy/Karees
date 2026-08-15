@@ -1,0 +1,3 @@
+# Django templates
+templates/
+**/templates/**/*.html

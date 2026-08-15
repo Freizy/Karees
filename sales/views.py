@@ -1,3 +1,7 @@
+import base64
+from pathlib import Path
+
+from django.conf import settings
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
@@ -5,6 +9,18 @@ from .services import process_dispatch
 from .models import SalesOrder, Customer
 from .forms import SalesOrderForm, SalesOrderItemFormSet, CustomerForm
 from accounts.decorators import role_required
+from reports.utils import render_to_pdf
+
+
+def get_logo_data_uri():
+    for candidate in [
+        Path(settings.BASE_DIR) / 'static' / 'img' / 'logo.png',
+        Path(settings.BASE_DIR) / 'static' / 'img' / 'Logo.png',
+    ]:
+        if candidate.exists():
+            encoded = base64.b64encode(candidate.read_bytes()).decode('ascii')
+            return f'data:image/png;base64,{encoded}'
+    return ''
 
 @login_required
 def sales_order_list(request):
@@ -74,6 +90,24 @@ def sales_order_dispatch(request, pk):
 
     return redirect('sales_order_detail', pk=order.pk)
 
+
+@role_required('sales', 'manager', 'admin', 'accountant')
+def sales_order_invoice(request, pk):
+    order = get_object_or_404(SalesOrder, pk=pk)
+    items = order.items.select_related('item').all()
+    return render(request, 'sales/sales_order_invoice.html', {'order': order, 'items': items})
+
+
+@role_required('sales', 'manager', 'admin', 'accountant')
+def sales_order_invoice_pdf(request, pk):
+    order = get_object_or_404(SalesOrder, pk=pk)
+    items = order.items.select_related('item').all()
+    context = {
+        'order': order,
+        'items': items,
+        'logo_data_uri': get_logo_data_uri(),
+    }
+    return render_to_pdf('sales/sales_order_invoice_pdf.html', context, f'{order.order_number}_invoice.pdf')
 
 
 @role_required('sales')
