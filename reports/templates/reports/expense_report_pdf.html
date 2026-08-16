@@ -1,9 +1,29 @@
 {% extends 'reports/pdf_base.html' %}
 {% block pdf_content %}
-<h1>Expense Report</h1>
+
+<div class="brand-header">
+  <div class="brand-name">KAREES FOODS</div>
+  <div class="brand-subtitle">Expense Report</div>
+</div>
+
 <div class="meta">Range: {{ start_date }} to {{ end_date }}</div>
 
 <div class="summary-box"><div class="summary-label">Total Expenses</div><div class="summary-value">GHS {{ grand_total }}</div></div>
+
+{% if chart_labels %}
+<div class="chart-section">
+    <div class="chart-title">Expenses by Category</div>
+    {% for label in chart_labels %}
+    <table class="bar-table">
+        <tr>
+            <td class="bar-label">{{ label }}</td>
+            <td class="bar-track"><span class="bar-fill navy"></span></td>
+            <td class="bar-value">GHS {{ chart_values|safe }}</td>
+        </tr>
+    </table>
+    {% endfor %}
+</div>
+{% endif %}
 
 <h3>By Category</h3>
 <table>
@@ -24,4 +44,5 @@
         {% endfor %}
     </tbody>
 </table>
+
 {% endblock %}

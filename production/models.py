@@ -1,4 +1,4 @@
-from django.db import models
+from django.db import models, transaction, IntegrityError
 from django.contrib.auth.models import User
 from inventory.models import InventoryItem
 
@@ -27,9 +27,17 @@ class ProductionBatch(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.batch_number:
-            last = ProductionBatch.objects.order_by('-id').first()
-            next_id = (last.id + 1) if last else 1
-            self.batch_number = f"PB-{next_id:05d}"
+            for _ in range(10):
+                try:
+                    with transaction.atomic():
+                        last = ProductionBatch.objects.order_by('-id').select_for_update().first()
+                        next_id = (last.id + 1) if last else 1
+                        self.batch_number = f"PB-{next_id:05d}"
+                        super().save(*args, **kwargs)
+                        return
+                except IntegrityError:
+                    continue
+            raise ValueError("Could not generate a unique batch number after 10 attempts")
         super().save(*args, **kwargs)
 
     def __str__(self):

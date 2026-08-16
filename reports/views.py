@@ -1,16 +1,18 @@
-from datetime import timedelta
+import json
+from datetime import timedelta, date
 from decimal import Decimal
 
 from django.shortcuts import render
 from django.utils import timezone
-from django.db.models import Sum, Count, Q, F
+from django.db.models import Sum, Count, Q, F, DecimalField, ExpressionWrapper
+from django.db.models.functions import Coalesce
 
 from accounts.decorators import role_required
 from inventory.models import InventoryItem
 from procurement.models import GoodsReceipt
 from production.models import ProductionBatch
 from quality.models import QualityCheck
-from sales.models import SalesOrder
+from sales.models import SalesOrder, SalesOrderItem
 from finance.models import Expense
 from .utils import render_to_pdf
 
@@ -48,7 +50,33 @@ def _inventory_context():
         if is_low:
             low_stock_count += 1
         rows.append({'item': i, 'value': value, 'is_low': is_low})
-    return {'rows': rows, 'low_stock_count': low_stock_count, 'stock_value': stock_value}
+
+    # Chart data: stock levels by item
+    chart_labels = [i.name for i in items]
+    chart_stock = [float(i.current_stock) for i in items]
+    chart_reorder = [float(i.reorder_level) for i in items]
+
+    # Chart data: stock value by item type
+    type_labels = []
+    type_values = []
+    for type_key, type_label in InventoryItem.ITEM_TYPE_CHOICES:
+        type_value = sum(
+            float(r['value']) for r in rows if r['item'].item_type == type_key
+        )
+        if type_value > 0:
+            type_labels.append(type_label)
+            type_values.append(type_value)
+
+    return {
+        'rows': rows,
+        'low_stock_count': low_stock_count,
+        'stock_value': stock_value,
+        'chart_labels': chart_labels,
+        'chart_stock': chart_stock,
+        'chart_reorder': chart_reorder,
+        'type_labels': type_labels,
+        'type_values': type_values,
+    }
 
 
 @role_required('warehouse')
@@ -148,9 +176,37 @@ def _sales_context(request):
         order_date__range=[start_date, end_date]
     ).select_related('customer').prefetch_related('items', 'payments')
 
-    total_sales = sum(o.total_amount for o in orders)
-    total_collected = sum(o.amount_paid or Decimal('0') for o in orders)
-    outstanding = sum(o.balance_due for o in orders)
+    # Compute totals at DB level to avoid N+1
+    order_ids = list(orders.values_list('id', flat=True))
+    order_items_qs = SalesOrderItem.objects.filter(order_id__in=order_ids)
+    order_items = order_items_qs.aggregate(
+        total_sales=Sum(F('quantity') * F('unit_price'), output_field=DecimalField())
+    )
+    total_sales = order_items['total_sales'] or Decimal('0')
+    total_collected = orders.aggregate(total=Coalesce(Sum('amount_paid'), 0, output_field=DecimalField()))['total']
+    outstanding = total_sales - total_collected
+
+    # --- Per-item aggregation ---
+    item_data = (
+        order_items_qs
+        .values('item__name')
+        .annotate(
+            qty_sold=Sum('quantity'),
+            revenue=Sum(F('quantity') * F('unit_price'), output_field=DecimalField()),
+        )
+        .order_by('-revenue')
+    )
+    item_labels = [d['item__name'] for d in item_data]
+    item_qty = [int(d['qty_sold']) for d in item_data]
+    item_revenue = [float(d['revenue']) for d in item_data]
+
+    # Chart data: payment status distribution
+    status_counts = orders.values('payment_status').annotate(count=Count('id'))
+    status_map = {'paid': 0, 'partially_paid': 0, 'unpaid': 0}
+    for s in status_counts:
+        status_map[s['payment_status']] = s['count']
+    status_labels = ['Paid', 'Partially Paid', 'Unpaid']
+    status_values = [status_map['paid'], status_map['partially_paid'], status_map['unpaid']]
 
     return {
         'start_date': start_date,
@@ -160,6 +216,11 @@ def _sales_context(request):
         'total_collected': total_collected,
         'outstanding': outstanding,
         'order_count': orders.count(),
+        'item_labels': item_labels,
+        'item_qty': item_qty,
+        'item_revenue': item_revenue,
+        'status_labels': status_labels,
+        'status_values': status_values,
     }
 
 
@@ -177,15 +238,31 @@ def sales_report_pdf(request):
 # ---------------- PAYABLES ----------------
 
 def _payables_context():
-    receipts = GoodsReceipt.objects.exclude(payment_status='paid').select_related('supplier', 'item')
-    rows = []
-    total = Decimal('0')
-    for r in receipts:
-        bal = r.balance_due
-        if bal > 0:
-            rows.append({'receipt': r, 'balance': bal})
-            total += bal
-    return {'rows': rows, 'total': total}
+    receipts = GoodsReceipt.objects.exclude(payment_status='paid').select_related('supplier', 'item').annotate(
+        total_paid_db=Coalesce(Sum('payments__amount'), 0, output_field=DecimalField())
+    ).annotate(
+        balance_db=ExpressionWrapper(
+            F('total_cost') - F('total_paid_db'),
+            output_field=DecimalField()
+        )
+    ).filter(balance_db__gt=0)
+    rows = [{'receipt': r, 'balance': r.balance_db} for r in receipts]
+    total = sum(r['balance'] for r in rows)
+
+    # Chart data: balance by supplier (aggregated)
+    supplier_balances = {}
+    for r in rows:
+        name = r['receipt'].supplier.name
+        supplier_balances[name] = supplier_balances.get(name, Decimal('0')) + r['balance']
+    chart_labels = list(supplier_balances.keys())
+    chart_values = [float(v) for v in supplier_balances.values()]
+
+    return {
+        'rows': rows,
+        'total': total,
+        'chart_labels': chart_labels,
+        'chart_values': chart_values,
+    }
 
 
 @role_required('accountant')
@@ -209,7 +286,21 @@ def _receivables_context():
         if bal > 0:
             rows.append({'order': o, 'balance': bal})
             total += bal
-    return {'rows': rows, 'total': total}
+
+    # Chart data: balance by customer (aggregated)
+    customer_balances = {}
+    for r in rows:
+        name = r['order'].customer.name
+        customer_balances[name] = customer_balances.get(name, Decimal('0')) + r['balance']
+    chart_labels = list(customer_balances.keys())
+    chart_values = [float(v) for v in customer_balances.values()]
+
+    return {
+        'rows': rows,
+        'total': total,
+        'chart_labels': chart_labels,
+        'chart_values': chart_values,
+    }
 
 
 @role_required('accountant')

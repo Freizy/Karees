@@ -24,7 +24,36 @@
       </div>
     </div>
   </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-body">
+        <h6 class="text-muted">Total Items</h6>
+        <h4>{{ rows|length }}</h4>
+      </div>
+    </div>
+  </div>
 </div>
+
+{% if chart_labels %}
+<div class="row mb-4">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-header">Stock Levels by Item</div>
+      <div class="card-body">
+        <canvas id="stockLevelChart" height="300"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card">
+      <div class="card-header">Stock Value by Type</div>
+      <div class="card-body">
+        <canvas id="stockTypeChart" height="300"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
 
 <div class="card">
   <div class="card-body">
@@ -62,5 +91,56 @@
 </div>
 
 <a href="{% url 'reports_home' %}" class="btn btn-secondary mt-3">Back to reports</a>
+
+{% if chart_labels %}
+<script>
+const stockLabels = {{ chart_labels|safe }};
+const stockData = {{ chart_stock|safe }};
+const reorderData = {{ chart_reorder|safe }};
+
+new Chart(document.getElementById('stockLevelChart'), {
+  type: 'bar',
+  data: {
+    labels: stockLabels,
+    datasets: [
+      {
+        label: 'Current Stock',
+        data: stockData,
+        backgroundColor: '#0d6efd'
+      },
+      {
+        label: 'Reorder Level',
+        data: reorderData,
+        backgroundColor: '#ffc107',
+        borderDash: [5, 5]
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'top' } },
+    scales: { y: { beginAtZero: true } }
+  }
+});
+
+const typeLabels = {{ type_labels|safe }};
+const typeData = {{ type_values|safe }};
+
+new Chart(document.getElementById('stockTypeChart'), {
+  type: 'doughnut',
+  data: {
+    labels: typeLabels,
+    datasets: [{
+      data: typeData,
+      backgroundColor: ['#0d6efd', '#198754', '#ffc107']
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom' } }
+  }
+});
+</script>
+{% endif %}
 
 {% endblock %}

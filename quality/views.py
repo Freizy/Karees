@@ -1,13 +1,13 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from .models import QualityCheck
 from .forms import GoodsReceiptQualityCheckForm, ProductionBatchQualityCheckForm
 from procurement.models import GoodsReceipt
 from production.models import ProductionBatch
+from accounts.decorators import role_required
 
 
-@login_required
+@role_required('lab')
 def quality_check_queue(request):
     pending_receipts = GoodsReceipt.objects.filter(
         quality_status='pending'
@@ -23,7 +23,7 @@ def quality_check_queue(request):
     })
 
 
-@login_required
+@role_required('lab')
 def goods_receipt_quality_check_create(request, receipt_id):
     receipt = get_object_or_404(GoodsReceipt, pk=receipt_id)
 
@@ -55,7 +55,7 @@ def goods_receipt_quality_check_create(request, receipt_id):
     })
 
 
-@login_required
+@role_required('lab')
 def production_batch_quality_check_create(request, batch_id):
     batch = get_object_or_404(ProductionBatch, pk=batch_id)
 

@@ -1,16 +1,44 @@
 {% extends 'reports/pdf_base.html' %}
 {% block pdf_content %}
-<h1>Accounts Receivable Report</h1>
+
+<div class="brand-header">
+  <div class="brand-name">KAREES FOODS</div>
+  <div class="brand-subtitle">Accounts Receivable Report</div>
+</div>
+
 <div class="meta">Generated on: {% now "Y-m-d H:i" %}</div>
 
-<div class="summary-box"><div class="summary-label">Total Outstanding</div><div class="summary-value">GHS {{ total }}</div></div>
+<div class="summary-box"><div class="summary-label">Total Outstanding</div><div class="summary-value" style="color: #198754;">GHS {{ total }}</div></div>
+
+{% if chart_labels %}
+<div class="chart-section">
+    <div class="chart-title">Outstanding Balance by Customer</div>
+    {% for label in chart_labels %}
+    <table class="bar-table">
+        <tr>
+            <td class="bar-label">{{ label }}</td>
+            <td class="bar-track"><span class="bar-fill green"></span></td>
+            <td class="bar-value">GHS {{ chart_values|safe }}</td>
+        </tr>
+    </table>
+    {% endfor %}
+</div>
+{% endif %}
 
 <table>
     <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Balance</th><th>Status</th></tr></thead>
     <tbody>
         {% for row in rows %}
-        <tr><td>{{ row.order.order_number }}</td><td>{{ row.order.customer.name }}</td><td>{{ row.order.order_date }}</td><td>GHS {{ row.order.total_amount }}</td><td>GHS {{ row.balance }}</td><td>{{ row.order.get_payment_status_display }}</td></tr>
+        <tr>
+            <td>{{ row.order.order_number }}</td>
+            <td>{{ row.order.customer.name }}</td>
+            <td>{{ row.order.order_date }}</td>
+            <td>GHS {{ row.order.total_amount }}</td>
+            <td style="color: #dc3545; font-weight: bold;">GHS {{ row.balance }}</td>
+            <td>{{ row.order.get_payment_status_display }}</td>
+        </tr>
         {% endfor %}
     </tbody>
 </table>
+
 {% endblock %}

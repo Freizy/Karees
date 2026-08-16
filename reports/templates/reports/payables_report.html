@@ -1,14 +1,12 @@
 {% extends 'base.html' %}
-<!-- title -->
 {% block title %}Payables Report{% endblock %}
-<!-- content -->
 {% block content %}
 
 <h2 class="mb-3">Accounts Payable</h2>
 <p class="text-muted">Unpaid and partially paid supplier receipts.</p>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-  <h2>Payables Report</h2>
+  <div></div>
   <a href="{% url 'payables_report_pdf' %}" class="btn btn-outline-secondary">Export PDF</a>
 </div>
 
@@ -18,6 +16,15 @@
         <h3 class="text-danger">GHS {{ total }}</h3>
     </div>
 </div>
+
+{% if chart_labels %}
+<div class="card mb-4">
+    <div class="card-header">Outstanding Balance by Supplier</div>
+    <div class="card-body">
+        <canvas id="payablesChart" height="250"></canvas>
+    </div>
+</div>
+{% endif %}
 
 <div class="card">
     <div class="card-body">
@@ -44,5 +51,27 @@
 </div>
 
 <a href="{% url 'reports_home' %}" class="btn btn-secondary mt-3">Back to reports</a>
+
+{% if chart_labels %}
+<script>
+new Chart(document.getElementById('payablesChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ chart_labels|safe }},
+    datasets: [{
+      label: 'Balance Due (GHS)',
+      data: {{ chart_values|safe }},
+      backgroundColor: '#dc3545'
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { x: { beginAtZero: true } }
+  }
+});
+</script>
+{% endif %}
 
 {% endblock %}

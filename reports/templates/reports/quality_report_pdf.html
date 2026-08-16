@@ -1,19 +1,66 @@
 {% extends 'reports/pdf_base.html' %}
 {% block pdf_content %}
-<h1>Quality Performance Report</h1>
+
+<div class="brand-header">
+  <div class="brand-name">KAREES FOODS</div>
+  <div class="brand-subtitle">Quality Performance Report</div>
+</div>
+
 <div class="meta">Range: {{ start_date }} to {{ end_date }}</div>
 
 <div class="summary-box"><div class="summary-label">Total Checks</div><div class="summary-value">{{ totals.total|default:0 }}</div></div>
 <div class="summary-box"><div class="summary-label">Passed</div><div class="summary-value">{{ totals.passed|default:0 }}</div></div>
 <div class="summary-box"><div class="summary-label">Failed</div><div class="summary-value">{{ totals.failed|default:0 }}</div></div>
+<div class="summary-box"><div class="summary-label">Borderline</div><div class="summary-value">{{ totals.borderline|default:0 }}</div></div>
 <div class="summary-box"><div class="summary-label">Pass Rate</div><div class="summary-value">{{ pass_rate|floatformat:1 }}%</div></div>
 
+{% if totals.total %}
+<div class="chart-section">
+    <div class="chart-title">Quality Check Results</div>
+    <table class="bar-table">
+        <tr>
+            <td class="bar-label">Passed</td>
+            <td class="bar-track"><span class="bar-fill green"></span></td>
+            <td class="bar-value">{{ totals.passed|default:0 }}</td>
+        </tr>
+    </table>
+    <table class="bar-table">
+        <tr>
+            <td class="bar-label">Failed</td>
+            <td class="bar-track"><span class="bar-fill red"></span></td>
+            <td class="bar-value">{{ totals.failed|default:0 }}</td>
+        </tr>
+    </table>
+    <table class="bar-table">
+        <tr>
+            <td class="bar-label">Borderline</td>
+            <td class="bar-track"><span class="bar-fill orange"></span></td>
+            <td class="bar-value">{{ totals.borderline|default:0 }}</td>
+        </tr>
+    </table>
+</div>
+{% endif %}
+
 <table>
-    <thead><tr><th>Date</th><th>Type</th><th>Item</th><th>Parameter</th><th>Result</th><th>Checked By</th></tr></thead>
+    <thead><tr><th>Date</th><th>Type</th><th>Item</th><th>Parameter</th><th>Expected</th><th>Actual</th><th>Result</th><th>Checked By</th></tr></thead>
     <tbody>
         {% for c in checks %}
-        <tr><td>{{ c.date_checked }}</td><td>{{ c.get_check_type_display }}</td><td>{{ c.item.name }}</td><td>{{ c.parameter }}</td><td>{{ c.get_result_display }}</td><td>{{ c.checked_by }}</td></tr>
+        <tr>
+            <td>{{ c.date_checked|date:"Y-m-d H:i" }}</td>
+            <td>{{ c.get_check_type_display }}</td>
+            <td>{{ c.item.name }}</td>
+            <td>{{ c.parameter }}</td>
+            <td>{{ c.expected_value }}</td>
+            <td>{{ c.actual_value }}</td>
+            <td>
+                {% if c.result == 'pass' %}<span class="status-pass">Pass</span>
+                {% elif c.result == 'fail' %}<span class="status-fail">Fail</span>
+                {% else %}<span class="status-warn">Borderline</span>{% endif %}
+            </td>
+            <td>{{ c.checked_by }}</td>
+        </tr>
         {% endfor %}
     </tbody>
 </table>
+
 {% endblock %}

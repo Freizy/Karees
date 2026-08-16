@@ -1,3 +1,4 @@
+from django.db import transaction
 from inventory.models import InventoryTransaction
 
 def process_dispatch(order):
@@ -25,16 +26,17 @@ def process_dispatch(order):
             f"\n[AUTO] Dispatch blocked - insufficient stock: {', '.join(insufficient_items)}"
         order.save()
     else:
-        for order_item in order.items.all():
-            InventoryTransaction.objects.create(
-                item=order_item.item,
-                transaction_type='stock_out',
-                quantity=order_item.quantity,
-                reference_type='sale',
-                reference_id=order.id,
-                performed_by=order.created_by,
-                notes=f"Dispatched for order {order.order_number}"
-            )
-            item = order_item.item
-            item.current_stock -= order_item.quantity
-            item.save()
+        with transaction.atomic():
+            for order_item in order.items.all():
+                InventoryTransaction.objects.create(
+                    item=order_item.item,
+                    transaction_type='stock_out',
+                    quantity=order_item.quantity,
+                    reference_type='sale',
+                    reference_id=order.id,
+                    performed_by=order.created_by,
+                    notes=f"Dispatched for order {order.order_number}"
+                )
+                item = order_item.item
+                item.current_stock -= order_item.quantity
+                item.save()

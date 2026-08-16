@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.core.paginator import Paginator
 from .models import GoodsReceipt, Supplier
 from .forms import GoodsReceiptForm, SupplierForm
 from accounts.decorators import role_required
@@ -9,7 +10,10 @@ from accounts.decorators import role_required
 @login_required
 def goods_receipt_list(request):
     receipts = GoodsReceipt.objects.select_related('supplier', 'item').order_by('-date_received')
-    return render(request, 'procurement/goods_receipt_list.html', {'receipts': receipts})
+    paginator = Paginator(receipts, 25)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    return render(request, 'procurement/goods_receipt_list.html', {'page_obj': page_obj})
 
 
 @login_required
@@ -35,7 +39,10 @@ def goods_receipt_detail(request, pk):
 @role_required('warehouse')
 def supplier_list(request):
     suppliers = Supplier.objects.order_by('name')
-    return render(request, 'procurement/supplier_list.html', {'suppliers': suppliers})
+    paginator = Paginator(suppliers, 25)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    return render(request, 'procurement/supplier_list.html', {'page_obj': page_obj})
 
 
 @role_required('warehouse')

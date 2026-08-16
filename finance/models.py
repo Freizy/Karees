@@ -1,19 +1,19 @@
-from django.db import models
+from django.db import models, transaction, IntegrityError
 from django.contrib.auth.models import User
 from procurement.models import Supplier, GoodsReceipt
 from sales.models import Customer, SalesOrder
 
+PAYMENT_METHOD_CHOICES = [
+    ('cash', 'Cash'),
+    ('bank_transfer', 'Bank Transfer'),
+    ('mtn_momo', 'MTN Mobile Money'),
+    ('vodafone_cash', 'Vodafone Cash'),
+    ('airteltigo_money', 'AirtelTigo Money'),
+    ('cheque', 'Cheque'),
+]
+
 class SupplierPayment(models.Model):
     """Money WE pay OUT to suppliers (Accounts Payable)"""
-    PAYMENT_METHOD_CHOICES = [
-        ('cash', 'Cash'),
-        ('bank_transfer', 'Bank Transfer'),
-        ('mtn_momo', 'MTN Mobile Money'),
-        ('vodafone_cash', 'Vodafone Cash'),
-        ('airteltigo_money', 'AirtelTigo Money'),
-        ('cheque', 'Cheque'),
-    ]
-
     payment_number = models.CharField(max_length=50, unique=True, blank=True)
     supplier = models.ForeignKey(Supplier, on_delete=models.PROTECT, related_name='payments')
     goods_receipt = models.ForeignKey(
@@ -32,9 +32,17 @@ class SupplierPayment(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.payment_number:
-            last = SupplierPayment.objects.order_by('-id').first()
-            next_id = (last.id + 1) if last else 1
-            self.payment_number = f"SP-{next_id:05d}"
+            for _ in range(10):
+                try:
+                    with transaction.atomic():
+                        last = SupplierPayment.objects.order_by('-id').select_for_update().first()
+                        next_id = (last.id + 1) if last else 1
+                        self.payment_number = f"SP-{next_id:05d}"
+                        super().save(*args, **kwargs)
+                        return
+                except IntegrityError:
+                    continue
+            raise ValueError("Could not generate a unique payment number after 10 attempts")
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -43,15 +51,6 @@ class SupplierPayment(models.Model):
 
 class CustomerPayment(models.Model):
     """Money WE receive FROM customers (Accounts Receivable)"""
-    PAYMENT_METHOD_CHOICES = [
-        ('cash', 'Cash'),
-        ('bank_transfer', 'Bank Transfer'),
-        ('mtn_momo', 'MTN Mobile Money'),
-        ('vodafone_cash', 'Vodafone Cash'),
-        ('airteltigo_money', 'AirtelTigo Money'),
-        ('cheque', 'Cheque'),
-    ]
-
     payment_number = models.CharField(max_length=50, unique=True, blank=True)
     customer = models.ForeignKey(Customer, on_delete=models.PROTECT, related_name='payments')
     sales_order = models.ForeignKey(
@@ -70,9 +69,17 @@ class CustomerPayment(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.payment_number:
-            last = CustomerPayment.objects.order_by('-id').first()
-            next_id = (last.id + 1) if last else 1
-            self.payment_number = f"CP-{next_id:05d}"
+            for _ in range(10):
+                try:
+                    with transaction.atomic():
+                        last = CustomerPayment.objects.order_by('-id').select_for_update().first()
+                        next_id = (last.id + 1) if last else 1
+                        self.payment_number = f"CP-{next_id:05d}"
+                        super().save(*args, **kwargs)
+                        return
+                except IntegrityError:
+                    continue
+            raise ValueError("Could not generate a unique payment number after 10 attempts")
         super().save(*args, **kwargs)
 
     def __str__(self):
@@ -102,9 +109,17 @@ class Expense(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.expense_number:
-            last = Expense.objects.order_by('-id').first()
-            next_id = (last.id + 1) if last else 1
-            self.expense_number = f"EXP-{next_id:05d}"
+            for _ in range(10):
+                try:
+                    with transaction.atomic():
+                        last = Expense.objects.order_by('-id').select_for_update().first()
+                        next_id = (last.id + 1) if last else 1
+                        self.expense_number = f"EXP-{next_id:05d}"
+                        super().save(*args, **kwargs)
+                        return
+                except IntegrityError:
+                    continue
+            raise ValueError("Could not generate a unique expense number after 10 attempts")
         super().save(*args, **kwargs)
 
     def __str__(self):

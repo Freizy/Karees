@@ -5,6 +5,7 @@ from django.conf import settings
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.core.paginator import Paginator
 from .services import process_dispatch
 from .models import SalesOrder, Customer
 from .forms import SalesOrderForm, SalesOrderItemFormSet, CustomerForm
@@ -25,7 +26,10 @@ def get_logo_data_uri():
 @login_required
 def sales_order_list(request):
     orders = SalesOrder.objects.select_related('customer').order_by('-order_date')
-    return render(request, 'sales/sales_order_list.html', {'orders': orders})
+    paginator = Paginator(orders, 25)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    return render(request, 'sales/sales_order_list.html', {'page_obj': page_obj})
 
 
 @login_required
@@ -113,7 +117,10 @@ def sales_order_invoice_pdf(request, pk):
 @role_required('sales')
 def customer_list(request):
     customers = Customer.objects.order_by('name')
-    return render(request, 'sales/customer_list.html', {'customers': customers})
+    paginator = Paginator(customers, 25)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    return render(request, 'sales/customer_list.html', {'page_obj': page_obj})
 
 
 @role_required('sales')

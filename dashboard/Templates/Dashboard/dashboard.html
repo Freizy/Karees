@@ -1,8 +1,6 @@
 {% extends 'base.html' %}
-<!-- title -->
 {% block title %}Dashboard{% endblock %}
 {% block page_title %}Dashboard{% endblock %}
-<!-- content -->
 {% block content %}
 
 <div class="card border-0 shadow-sm mb-4">
@@ -64,6 +62,45 @@
 </div>
 {% endif %}
 
+<div class="row mb-4 g-3">
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted mb-1"><i class="bi bi-calendar-week me-1"></i>This Week</h6>
+                <h4 class="mb-0">GHS {{ weekly_sales_total }}</h4>
+                <small class="text-muted">{{ weekly_sales_count }} order{{ weekly_sales_count|pluralize }}</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted mb-1"><i class="bi bi-calendar-month me-1"></i>This Month</h6>
+                <h4 class="mb-0">GHS {{ monthly_sales_total }}</h4>
+                <small class="text-muted">{{ monthly_sales_count }} order{{ monthly_sales_count|pluralize }}</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted mb-1"><i class="bi bi-calendar me-1"></i>This Year</h6>
+                <h4 class="mb-0">GHS {{ yearly_sales_total }}</h4>
+                <small class="text-muted">{{ yearly_sales_count }} order{{ yearly_sales_count|pluralize }}</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if sales_trend_labels %}
+<div class="card mb-4">
+    <div class="card-header"><i class="bi bi-graph-up me-2"></i>Sales Trend (Last 8 Weeks)</div>
+    <div class="card-body">
+        <canvas id="salesTrendChart" height="250"></canvas>
+    </div>
+</div>
+{% endif %}
+
 {% if low_stock_items %}
 <div class="alert alert-warning d-flex align-items-start gap-2">
     <i class="bi bi-exclamation-triangle-fill mt-1"></i>
@@ -78,10 +115,35 @@
 </div>
 {% endif %}
 
+{% if fg_labels or rm_labels %}
+<div class="row g-3 mb-4">
+    {% if fg_labels %}
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-box-seam me-2"></i>Finished Goods Stock</div>
+            <div class="card-body">
+                <canvas id="fgChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+    {% if rm_labels %}
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-basket me-2"></i>Raw Material Stock</div>
+            <div class="card-body">
+                <canvas id="rmChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
 <div class="row g-3">
     <div class="col-md-6">
         <div class="card mb-4">
-            <div class="card-header"><i class="bi bi-box-seam me-2"></i>Finished Goods Stock</div>
+            <div class="card-header"><i class="bi bi-box-seam me-2"></i>Finished Goods — Detail</div>
             <div class="card-body">
                 <table class="table table-sm mb-0">
                     <thead><tr><th>Product</th><th>Stock</th></tr></thead>
@@ -99,7 +161,7 @@
 
     <div class="col-md-6">
         <div class="card mb-4">
-            <div class="card-header"><i class="bi bi-basket me-2"></i>Raw Material Stock</div>
+            <div class="card-header"><i class="bi bi-basket me-2"></i>Raw Materials — Detail</div>
             <div class="card-body">
                 <table class="table table-sm mb-0">
                     <thead><tr><th>Material</th><th>Stock</th></tr></thead>
@@ -115,5 +177,83 @@
         </div>
     </div>
 </div>
+
+{% if fg_labels or rm_labels %}
+<script>
+{% if fg_labels %}
+new Chart(document.getElementById('fgChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ fg_labels|safe }},
+    datasets: [
+      {
+        label: 'Current Stock',
+        data: {{ fg_stock|safe }},
+        backgroundColor: '#0d6efd'
+      },
+      {
+        label: 'Reorder Level',
+        data: {{ fg_reorder|safe }},
+        backgroundColor: '#ffc107'
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'top' } },
+    scales: { y: { beginAtZero: true } }
+  }
+});
+{% endif %}
+
+{% if rm_labels %}
+new Chart(document.getElementById('rmChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ rm_labels|safe }},
+    datasets: [
+      {
+        label: 'Current Stock',
+        data: {{ rm_stock|safe }},
+        backgroundColor: '#198754'
+      },
+      {
+        label: 'Reorder Level',
+        data: {{ rm_reorder|safe }},
+        backgroundColor: '#ffc107'
+      }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'top' } },
+    scales: { y: { beginAtZero: true } }
+  }
+});
+{% endif %}
+</script>
+{% endif %}
+
+{% if sales_trend_labels %}
+<script>
+new Chart(document.getElementById('salesTrendChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ sales_trend_labels|safe }},
+    datasets: [{
+      label: 'Amount Collected (GHS)',
+      data: {{ sales_trend_data|safe }},
+      backgroundColor: '#0d6efd',
+      borderRadius: 4
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { y: { beginAtZero: true } }
+  }
+});
+</script>
+{% endif %}
 
 {% endblock %}

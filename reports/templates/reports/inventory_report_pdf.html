@@ -1,6 +1,11 @@
 {% extends 'reports/pdf_base.html' %}
 {% block pdf_content %}
-<h1>Inventory Stock Report</h1>
+
+<div class="brand-header">
+  <div class="brand-name">KAREES FOODS</div>
+  <div class="brand-subtitle">Inventory Stock Report</div>
+</div>
+
 <div class="meta">Generated on: {% now "Y-m-d H:i" %}</div>
 
 <div class="summary-box">
@@ -11,10 +16,29 @@
     <div class="summary-label">Low Stock Items</div>
     <div class="summary-value">{{ low_stock_count }}</div>
 </div>
+<div class="summary-box">
+    <div class="summary-label">Total Items</div>
+    <div class="summary-value">{{ rows|length }}</div>
+</div>
+
+{% if chart_labels %}
+<div class="chart-section">
+    <div class="chart-title">Stock Levels by Item</div>
+    {% for label in chart_labels %}
+    <table class="bar-table">
+        <tr>
+            <td class="bar-label">{{ label }}</td>
+            <td class="bar-track"><span class="bar-fill blue"></span></td>
+            <td class="bar-value">{{ chart_stock|safe }}</td>
+        </tr>
+    </table>
+    {% endfor %}
+</div>
+{% endif %}
 
 <table>
     <thead>
-        <tr><th>SKU</th><th>Name</th><th>Type</th><th>Stock</th><th>Reorder Level</th><th>Unit Cost</th><th>Value</th></tr>
+        <tr><th>SKU</th><th>Name</th><th>Type</th><th>Stock</th><th>Reorder</th><th>Unit Cost</th><th>Value</th></tr>
     </thead>
     <tbody>
         {% for row in rows %}
@@ -30,4 +54,5 @@
         {% endfor %}
     </tbody>
 </table>
+
 {% endblock %}

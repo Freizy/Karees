@@ -36,7 +36,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for p in supplier_payments %}
+                        {% for p in sp_page %}
                         <tr onclick="window.location='{% url 'supplier_payment_detail' p.pk %}'" style="cursor:pointer;">
                             <td>{{ p.payment_number }}</td>
                             <td>{{ p.supplier.name }}</td>
@@ -57,6 +57,25 @@
                         {% endfor %}
                     </tbody>
                 </table>
+                {% if sp_page.has_other_pages %}
+                <nav>
+                    <ul class="pagination justify-content-center">
+                        {% if sp_page.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?sp_page={{ sp_page.previous_page_number }}">&laquo;</a></li>
+                        {% endif %}
+                        {% for num in sp_page.paginator.page_range %}
+                        {% if sp_page.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% elif num > sp_page.number|add:'-3' and num < sp_page.number|add:'3' %}
+                        <li class="page-item"><a class="page-link" href="?sp_page={{ num }}">{{ num }}</a></li>
+                        {% endif %}
+                        {% endfor %}
+                        {% if sp_page.has_next %}
+                        <li class="page-item"><a class="page-link" href="?sp_page={{ sp_page.next_page_number }}">&raquo;</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
             </div>
         </div>
     </div>
@@ -77,7 +96,7 @@
                         </tr>
                     </thead>
                     <tbody>
-                        {% for p in customer_payments %}
+                        {% for p in cp_page %}
                         <tr onclick="window.location='{% url 'customer_payment_detail' p.pk %}'" style="cursor:pointer;">
                             <td>{{ p.payment_number }}</td>
                             <td>{{ p.customer.name }}</td>
@@ -98,6 +117,25 @@
                         {% endfor %}
                     </tbody>
                 </table>
+                {% if cp_page.has_other_pages %}
+                <nav>
+                    <ul class="pagination justify-content-center">
+                        {% if cp_page.has_previous %}
+                        <li class="page-item"><a class="page-link" href="?cp_page={{ cp_page.previous_page_number }}">&laquo;</a></li>
+                        {% endif %}
+                        {% for num in cp_page.paginator.page_range %}
+                        {% if cp_page.number == num %}
+                        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+                        {% elif num > cp_page.number|add:'-3' and num < cp_page.number|add:'3' %}
+                        <li class="page-item"><a class="page-link" href="?cp_page={{ num }}">{{ num }}</a></li>
+                        {% endif %}
+                        {% endfor %}
+                        {% if cp_page.has_next %}
+                        <li class="page-item"><a class="page-link" href="?cp_page={{ cp_page.next_page_number }}">&raquo;</a></li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
             </div>
         </div>
     </div>

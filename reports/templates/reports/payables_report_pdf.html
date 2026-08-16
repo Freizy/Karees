@@ -1,16 +1,44 @@
 {% extends 'reports/pdf_base.html' %}
 {% block pdf_content %}
-<h1>Accounts Payable Report</h1>
+
+<div class="brand-header">
+  <div class="brand-name">KAREES FOODS</div>
+  <div class="brand-subtitle">Accounts Payable Report</div>
+</div>
+
 <div class="meta">Generated on: {% now "Y-m-d H:i" %}</div>
 
-<div class="summary-box"><div class="summary-label">Total Outstanding</div><div class="summary-value">GHS {{ total }}</div></div>
+<div class="summary-box"><div class="summary-label">Total Outstanding</div><div class="summary-value" style="color: #dc3545;">GHS {{ total }}</div></div>
+
+{% if chart_labels %}
+<div class="chart-section">
+    <div class="chart-title">Outstanding Balance by Supplier</div>
+    {% for label in chart_labels %}
+    <table class="bar-table">
+        <tr>
+            <td class="bar-label">{{ label }}</td>
+            <td class="bar-track"><span class="bar-fill red"></span></td>
+            <td class="bar-value">GHS {{ chart_values|safe }}</td>
+        </tr>
+    </table>
+    {% endfor %}
+</div>
+{% endif %}
 
 <table>
     <thead><tr><th>Receipt</th><th>Supplier</th><th>Item</th><th>Total Cost</th><th>Balance</th><th>Status</th></tr></thead>
     <tbody>
         {% for row in rows %}
-        <tr><td>{{ row.receipt.receipt_number }}</td><td>{{ row.receipt.supplier.name }}</td><td>{{ row.receipt.item.name }}</td><td>GHS {{ row.receipt.total_cost }}</td><td>GHS {{ row.balance }}</td><td>{{ row.receipt.get_payment_status_display }}</td></tr>
+        <tr>
+            <td>{{ row.receipt.receipt_number }}</td>
+            <td>{{ row.receipt.supplier.name }}</td>
+            <td>{{ row.receipt.item.name }}</td>
+            <td>GHS {{ row.receipt.total_cost }}</td>
+            <td style="color: #dc3545; font-weight: bold;">GHS {{ row.balance }}</td>
+            <td>{{ row.receipt.get_payment_status_display }}</td>
+        </tr>
         {% endfor %}
     </tbody>
 </table>
+
 {% endblock %}

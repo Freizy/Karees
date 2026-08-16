@@ -12,6 +12,12 @@
         font-size: 18px;
         margin-bottom: 4px;
       }
+      h3 {
+        font-size: 13px;
+        margin-top: 14px;
+        margin-bottom: 6px;
+        color: #333;
+      }
       .meta {
         color: #666;
         margin-bottom: 16px;
@@ -46,17 +52,9 @@
         font-weight: bold;
       }
       .brand-header {
-        display: flex;
-        align-items: center;
-        gap: 12px;
         margin-bottom: 18px;
         padding-bottom: 10px;
         border-bottom: 1px solid #ddd;
-      }
-      .brand-logo {
-        width: 46px;
-        height: 46px;
-        object-fit: contain;
       }
       .brand-name {
         font-size: 20px;
@@ -67,25 +65,61 @@
       .brand-subtitle {
         font-size: 10px;
         color: #666;
-        letter-spacing: 0.8px;
         text-transform: uppercase;
       }
-      .watermark {
-        position: fixed;
-        top: 40%;
-        left: 50%;
-        transform: translate(-50%, -50%) rotate(-35deg);
-        font-size: 52px;
-        color: rgba(30, 45, 61, 0.08);
+      /* Visual bar chart - table-based for xhtml2pdf */
+      .chart-section {
+        margin-bottom: 18px;
+      }
+      .chart-title {
+        font-size: 12px;
         font-weight: bold;
-        letter-spacing: 1.2px;
-        z-index: 0;
-        pointer-events: none;
+        color: #333;
+        margin-bottom: 8px;
       }
-      .invoice-shell {
-        position: relative;
-        z-index: 1;
+      .bar-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 6px;
       }
+      .bar-table td {
+        border: none;
+        padding: 2px 4px;
+        vertical-align: middle;
+        font-size: 10px;
+      }
+      .bar-table .bar-label {
+        width: 110px;
+        text-align: right;
+        color: #444;
+      }
+      .bar-table .bar-track {
+        background: #f0f0f0;
+        border: 1px solid #ddd;
+        height: 12px;
+      }
+      .bar-table .bar-value {
+        width: 65px;
+        text-align: left;
+        color: #444;
+      }
+      .bar-fill {
+        display: block;
+        height: 12px;
+      }
+      .bar-fill.navy { background-color: #0f1f3d; }
+      .bar-fill.gold { background-color: #c9a227; }
+      .bar-fill.blue { background-color: #0d6efd; }
+      .bar-fill.green { background-color: #198754; }
+      .bar-fill.red { background-color: #dc3545; }
+      .bar-fill.orange { background-color: #fd7e14; }
+      .bar-fill.purple { background-color: #6f42c1; }
+      .bar-fill.teal { background-color: #20c997; }
+      /* Status text colors */
+      .status-pass { color: #198754; font-weight: bold; }
+      .status-fail { color: #dc3545; font-weight: bold; }
+      .status-warn { color: #e67700; font-weight: bold; }
+      .status-info { color: #0d6efd; }
       .totals-wrap {
         width: 260px;
         margin-left: auto;
@@ -115,9 +149,6 @@
         border-top: 1px solid #ddd;
         font-size: 10px;
         color: #555;
-      }
-      .invoice-footer strong {
-        color: #222;
       }
     </style>
   </head>

@@ -1,36 +1,22 @@
 {% extends 'base.html' %}
-<!-- title -->
 {% block title %}Sales Report{% endblock %}
-<!-- content -->
 {% block content %}
 
 <h2 class="mb-3">Sales Summary</h2>
 
 <div class="d-flex justify-content-between align-items-center mb-3">
   <div></div>
-  <a href="{% url 'sales_report_pdf' %}" class="btn btn-outline-secondary"
-    >Export PDF</a
-  >
+  <a href="{% url 'sales_report_pdf' %}" class="btn btn-outline-secondary">Export PDF</a>
 </div>
 
 <form method="get" class="row g-2 mb-3">
   <div class="col-auto">
     <label class="form-label">From</label>
-    <input
-      type="date"
-      name="start"
-      class="form-control"
-      value="{{ start_date|date:'Y-m-d' }}"
-    />
+    <input type="date" name="start" class="form-control" value="{{ start_date|date:'Y-m-d' }}" />
   </div>
   <div class="col-auto">
     <label class="form-label">To</label>
-    <input
-      type="date"
-      name="end"
-      class="form-control"
-      value="{{ end_date|date:'Y-m-d' }}"
-    />
+    <input type="date" name="end" class="form-control" value="{{ end_date|date:'Y-m-d' }}" />
   </div>
   <div class="col-auto align-self-end">
     <button class="btn btn-primary">Filter</button>
@@ -72,6 +58,38 @@
   </div>
 </div>
 
+{% if item_labels %}
+<div class="row mb-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-bar-chart me-2"></i>Revenue by Item</div>
+      <div class="card-body">
+        <canvas id="itemRevenueChart" height="300"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header"><i class="bi bi-box-seam me-2"></i>Quantity Sold by Item</div>
+      <div class="card-body">
+        <canvas id="itemQtyChart" height="300"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="row mb-4">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">Payment Status Distribution</div>
+      <div class="card-body">
+        <canvas id="salesStatusChart" height="300"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="card">
   <div class="card-body">
     <table class="table table-sm">
@@ -107,8 +125,65 @@
   </div>
 </div>
 
-<a href="{% url 'reports_home' %}" class="btn btn-secondary mt-3"
-  >Back to reports</a
->
+<a href="{% url 'reports_home' %}" class="btn btn-secondary mt-3">Back to reports</a>
+
+{% if item_labels %}
+<script>
+new Chart(document.getElementById('itemRevenueChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ item_labels|safe }},
+    datasets: [{
+      label: 'Revenue (GHS)',
+      data: {{ item_revenue|safe }},
+      backgroundColor: '#0d6efd',
+      borderRadius: 4
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { x: { beginAtZero: true } }
+  }
+});
+
+new Chart(document.getElementById('itemQtyChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ item_labels|safe }},
+    datasets: [{
+      label: 'Qty Sold',
+      data: {{ item_qty|safe }},
+      backgroundColor: '#198754',
+      borderRadius: 4
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { x: { beginAtZero: true } }
+  }
+});
+</script>
+{% endif %}
+
+<script>
+new Chart(document.getElementById('salesStatusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ status_labels|safe }},
+    datasets: [{
+      data: {{ status_values|safe }},
+      backgroundColor: ['#198754', '#ffc107', '#dc3545']
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom' } }
+  }
+});
+</script>
 
 {% endblock %}

@@ -24,7 +24,7 @@
                 </tr>
             </thead>
             <tbody>
-                {% for receipt in receipts %}
+                {% for receipt in page_obj %}
                 <tr class="clickable-row" data-href="{% url 'goods_receipt_detail' receipt.pk %}">
                     <td>{{ receipt.receipt_number }}</td>
                     <td>{{ receipt.supplier.name }}</td>
@@ -65,6 +65,26 @@
         </table>
     </div>
 </div>
+
+{% if page_obj.has_other_pages %}
+<nav>
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo; Previous</a></li>
+        {% endif %}
+        {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+        <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+        {% endif %}
+        {% endfor %}
+        {% if page_obj.has_next %}
+        <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">Next &raquo;</a></li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
 
 <script>
 document.querySelectorAll('.clickable-row').forEach(function(row) {

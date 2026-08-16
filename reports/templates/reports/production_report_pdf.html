@@ -1,11 +1,31 @@
 {% extends 'reports/pdf_base.html' %}
 {% block pdf_content %}
-<h1>Production Summary</h1>
+
+<div class="brand-header">
+  <div class="brand-name">KAREES FOODS</div>
+  <div class="brand-subtitle">Production Summary Report</div>
+</div>
+
 <div class="meta">Range: {{ start_date }} to {{ end_date }}</div>
 
 <div class="summary-box"><div class="summary-label">Approved</div><div class="summary-value">{{ total_approved }}</div></div>
 <div class="summary-box"><div class="summary-label">Rejected</div><div class="summary-value">{{ total_rejected }}</div></div>
 <div class="summary-box"><div class="summary-label">Pending</div><div class="summary-value">{{ total_pending }}</div></div>
+
+{% if chart_labels %}
+<div class="chart-section">
+    <div class="chart-title">Units Produced by Product</div>
+    {% for label in chart_labels %}
+    <table class="bar-table">
+        <tr>
+            <td class="bar-label">{{ label }}</td>
+            <td class="bar-track"><span class="bar-fill blue"></span></td>
+            <td class="bar-value">{{ chart_values|safe }}</td>
+        </tr>
+    </table>
+    {% endfor %}
+</div>
+{% endif %}
 
 <h3>Output by Product</h3>
 <table>
@@ -22,8 +42,20 @@
     <thead><tr><th>Batch</th><th>Product</th><th>Qty</th><th>Date</th><th>Status</th></tr></thead>
     <tbody>
         {% for b in batches %}
-        <tr><td>{{ b.batch_number }}</td><td>{{ b.finished_product.name }}</td><td>{{ b.quantity_produced }}</td><td>{{ b.date_produced }}</td><td>{{ b.get_status_display }}</td></tr>
+        <tr>
+            <td>{{ b.batch_number }}</td>
+            <td>{{ b.finished_product.name }}</td>
+            <td>{{ b.quantity_produced }}</td>
+            <td>{{ b.date_produced }}</td>
+            <td>
+                {% if b.status == 'approved' %}<span class="status-pass">Approved</span>
+                {% elif b.status == 'rejected' %}<span class="status-fail">Rejected</span>
+                {% elif b.status == 'quality_hold' %}<span class="status-warn">Quality Hold</span>
+                {% else %}<span class="status-info">{{ b.get_status_display }}</span>{% endif %}
+            </td>
+        </tr>
         {% endfor %}
     </tbody>
 </table>
+
 {% endblock %}

@@ -5,6 +5,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
+from django.core.paginator import Paginator
 from django.db.models import Count, Q
 from django.utils import timezone
 
@@ -75,7 +76,10 @@ def hr_dashboard(request):
 @role_required()
 def employee_list(request):
     employees = UserProfile.objects.select_related('user', 'department').order_by('user__first_name', 'user__username')
-    return render(request, 'hr/employee_list.html', {'employees': employees})
+    paginator = Paginator(employees, 25)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    return render(request, 'hr/employee_list.html', {'page_obj': page_obj})
 
 
 @role_required()
@@ -240,7 +244,10 @@ def attendance_sign_out(request):
 @role_required()
 def leave_request_list(request):
     requests_qs = LeaveRequest.objects.select_related('user').order_by('-applied_on')
-    return render(request, 'hr/leave_request_list.html', {'leave_requests': requests_qs})
+    paginator = Paginator(requests_qs, 25)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    return render(request, 'hr/leave_request_list.html', {'page_obj': page_obj})
 
 
 @role_required()
@@ -285,7 +292,10 @@ def leave_request_reject(request, pk):
 @role_required()
 def payroll_list(request):
     records = Payroll.objects.select_related('user').order_by('-year', '-month')
-    return render(request, 'hr/payroll_list.html', {'records': records})
+    paginator = Paginator(records, 25)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+    return render(request, 'hr/payroll_list.html', {'page_obj': page_obj})
 
 
 @role_required()

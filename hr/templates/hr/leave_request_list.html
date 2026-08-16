@@ -10,7 +10,7 @@
     <table class="table table-sm table-hover">
       <thead><tr><th>Employee</th><th>Type</th><th>Dates</th><th>Days</th><th>Status</th><th></th></tr></thead>
       <tbody>
-        {% for leave in leave_requests %}
+        {% for leave in page_obj %}
         <tr>
           <td>{{ leave.user.username }}</td>
           <td>{{ leave.get_leave_type_display }}</td>
@@ -41,5 +41,26 @@
     </table>
   </div>
 </div>
+
+{% if page_obj.has_other_pages %}
+<nav>
+  <ul class="pagination justify-content-center">
+    {% if page_obj.has_previous %}
+    <li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a></li>
+    {% endif %}
+    {% for num in page_obj.paginator.page_range %}
+    {% if page_obj.number == num %}
+    <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+    <li class="page-item"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+    {% endif %}
+    {% endfor %}
+    {% if page_obj.has_next %}
+    <li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a></li>
+    {% endif %}
+  </ul>
+</nav>
+{% endif %}
+
 <a href="{% url 'hr_dashboard' %}" class="btn btn-secondary mt-3">← Back to HR Dashboard</a>
 {% endblock %}

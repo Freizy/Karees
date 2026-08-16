@@ -1,6 +1,11 @@
 {% extends 'reports/pdf_base.html' %}
 {% block pdf_content %}
-<h1>Sales Summary Report</h1>
+
+<div class="brand-header">
+  <div class="brand-name">KAREES FOODS</div>
+  <div class="brand-subtitle">Sales Summary Report</div>
+</div>
+
 <div class="meta">Range: {{ start_date }} to {{ end_date }}</div>
 
 <div class="summary-box"><div class="summary-label">Orders</div><div class="summary-value">{{ order_count }}</div></div>
@@ -8,12 +13,68 @@
 <div class="summary-box"><div class="summary-label">Collected</div><div class="summary-value">GHS {{ total_collected }}</div></div>
 <div class="summary-box"><div class="summary-label">Outstanding</div><div class="summary-value">GHS {{ outstanding }}</div></div>
 
+{% if item_labels %}
+<div class="chart-section">
+    <div class="chart-title">Revenue by Item</div>
+    {% for label in item_labels %}
+    <table class="bar-table"><tr>
+        <td class="bar-label">{{ label }}</td>
+        <td class="bar-track"><span class="bar-fill blue"></span></td>
+        <td class="bar-value">GHS {{ item_revenue|safe }}</td>
+    </tr></table>
+    {% endfor %}
+</div>
+
+<div class="chart-section">
+    <div class="chart-title">Quantity Sold by Item</div>
+    {% for label in item_labels %}
+    <table class="bar-table"><tr>
+        <td class="bar-label">{{ label }}</td>
+        <td class="bar-track"><span class="bar-fill green"></span></td>
+        <td class="bar-value">{{ item_qty|safe }}</td>
+    </tr></table>
+    {% endfor %}
+</div>
+{% endif %}
+
+<div class="chart-section">
+    <div class="chart-title">Payment Status Distribution</div>
+    <table class="bar-table"><tr>
+        <td class="bar-label">Paid</td>
+        <td class="bar-track"><span class="bar-fill green"></span></td>
+        <td class="bar-value">{{ status_values.0 }}</td>
+    </tr></table>
+    <table class="bar-table"><tr>
+        <td class="bar-label">Partially Paid</td>
+        <td class="bar-track"><span class="bar-fill orange"></span></td>
+        <td class="bar-value">{{ status_values.1 }}</td>
+    </tr></table>
+    <table class="bar-table"><tr>
+        <td class="bar-label">Unpaid</td>
+        <td class="bar-track"><span class="bar-fill red"></span></td>
+        <td class="bar-value">{{ status_values.2 }}</td>
+    </tr></table>
+</div>
+
 <table>
     <thead><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead>
     <tbody>
         {% for o in orders %}
-        <tr><td>{{ o.order_number }}</td><td>{{ o.customer.name }}</td><td>{{ o.order_date }}</td><td>GHS {{ o.total_amount }}</td><td>GHS {{ o.amount_paid }}</td><td>GHS {{ o.balance_due }}</td><td>{{ o.get_status_display }}</td></tr>
+        <tr>
+            <td>{{ o.order_number }}</td>
+            <td>{{ o.customer.name }}</td>
+            <td>{{ o.order_date }}</td>
+            <td>GHS {{ o.total_amount }}</td>
+            <td>GHS {{ o.amount_paid }}</td>
+            <td>GHS {{ o.balance_due }}</td>
+            <td>
+                {% if o.status == 'dispatched' %}<span class="status-pass">Dispatched</span>
+                {% elif o.status == 'cancelled' %}<span class="status-fail">Cancelled</span>
+                {% else %}<span class="status-info">{{ o.get_status_display }}</span>{% endif %}
+            </td>
+        </tr>
         {% endfor %}
     </tbody>
 </table>
+
 {% endblock %}
