@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block title %}Dispatches{% endblock %}
+{% block page_title %}Dispatches{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div></div>
+    <a href="{% url 'dispatch_create' %}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>New Dispatch</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="status" class="form-select form-select-sm">
+            <option value="">All Status</option>
+            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+            <option value="loaded" {% if status_filter == 'loaded' %}selected{% endif %}>Loaded</option>
+            <option value="in_transit" {% if status_filter == 'in_transit' %}selected{% endif %}>In Transit</option>
+            <option value="at_destination" {% if status_filter == 'at_destination' %}selected{% endif %}>At Destination</option>
+            <option value="delivered" {% if status_filter == 'delivered' %}selected{% endif %}>Delivered</option>
+            <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-sm btn-outline-primary">Filter</button></div>
+</form>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-sm table-hover">
+            <thead><tr><th>Dispatch #</th><th>Customer</th><th>Truck</th><th>Driver</th><th>Date</th><th>Status</th><th>Payment</th></tr></thead>
+            <tbody>
+                {% for d in page_obj %}
+                <tr>
+                    <td><a href="{% url 'dispatch_detail' d.pk %}">{{ d.dispatch_number }}</a></td>
+                    <td>{{ d.customer.name }}</td>
+                    <td>{{ d.truck.registration_number }}</td>
+                    <td>{{ d.driver.get_full_name|default:d.driver.username }}</td>
+                    <td>{{ d.dispatch_date }}</td>
+                    <td><span class="badge bg-{% if d.status == 'in_transit' %}warning{% elif d.status == 'delivered' %}success{% elif d.status == 'cancelled' %}danger{% elif d.status == 'loaded' %}info{% elif d.status == 'at_destination' %}primary{% else %}secondary{% endif %}">{{ d.get_status_display }}</span></td>
+                    <td><span class="badge bg-{% if d.payment_status == 'paid' %}success{% elif d.payment_status == 'partially_paid' %}warning{% else %}danger{% endif %}">{{ d.get_payment_status_display }}</span></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-muted">No dispatches found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav><ul class="pagination justify-content-center mt-3">
+    {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a></li>{% endif %}
+    {% for num in page_obj.paginator.page_range %}
+    <li class="page-item {% if page_obj.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+    {% endfor %}
+    {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+
+{% endblock %}

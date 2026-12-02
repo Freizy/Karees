@@ -1,0 +1,76 @@
+{% extends 'reports/pdf_base.html' %}
+{% block pdf_content %}
+
+<div class="brand-header">
+  <div class="brand-name">KAREES FOODS</div>
+  <div class="brand-subtitle">DISPATCH WAYBILL</div>
+</div>
+
+<div class="summary-box"><div class="summary-label">Dispatch #</div><div class="summary-value">{{ dispatch.dispatch_number }}</div></div>
+<div class="summary-box"><div class="summary-label">Date</div><div class="summary-value">{{ dispatch.dispatch_date }}</div></div>
+<div class="summary-box"><div class="summary-label">Status</div><div class="summary-value">{{ dispatch.get_status_display }}</div></div>
+
+<table>
+  <tr><td style="width:50%; padding:8px; border-bottom:1px solid #ddd;"><strong>Customer:</strong> {{ dispatch.customer.name }}</td>
+      <td style="padding:8px; border-bottom:1px solid #ddd;"><strong>Phone:</strong> {{ dispatch.customer.phone|default:"—" }}</td></tr>
+  <tr><td style="padding:8px; border-bottom:1px solid #ddd;"><strong>Truck:</strong> {{ dispatch.truck.registration_number }} ({{ dispatch.truck.get_truck_type_display }})</td>
+      <td style="padding:8px; border-bottom:1px solid #ddd;"><strong>Plate:</strong> {{ dispatch.truck.plate_number }}</td></tr>
+  <tr><td style="padding:8px; border-bottom:1px solid #ddd;"><strong>Driver:</strong> {{ dispatch.driver.get_full_name|default:dispatch.driver.username }}</td>
+      <td style="padding:8px; border-bottom:1px solid #ddd;"><strong>Route:</strong> {{ dispatch.route|default:"—" }}</td></tr>
+  <tr><td style="padding:8px; border-bottom:1px solid #ddd;"><strong>Port:</strong> {{ dispatch.get_port_of_loading_display }}</td>
+      <td style="padding:8px; border-bottom:1px solid #ddd;"><strong>Est. Delivery:</strong> {{ dispatch.estimated_delivery|default:"—" }}</td></tr>
+  <tr><td colspan="2" style="padding:8px; border-bottom:1px solid #ddd;"><strong>Destination:</strong> {{ dispatch.destination_address }}</td></tr>
+</table>
+
+{% if containers %}
+<div class="chart-section">
+  <div class="chart-title">Containers</div>
+  <table>
+    <thead><tr><th>Container #</th><th>Size</th><th>Type</th><th>Seal #</th></tr></thead>
+    <tbody>
+      {% for dc in containers %}
+      <tr>
+        <td style="padding:6px; border-bottom:1px solid #eee;">{{ dc.container.container_number }}</td>
+        <td style="padding:6px; border-bottom:1px solid #eee;">{{ dc.container.get_container_size_display }}</td>
+        <td style="padding:6px; border-bottom:1px solid #eee;">{{ dc.container.get_container_type_display }}</td>
+        <td style="padding:6px; border-bottom:1px solid #eee;">{{ dc.seal_number|default:dc.container.seal_number|default:"—" }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<div class="chart-section">
+  <div class="chart-title">Financial Summary</div>
+  <table>
+    <tr><td style="padding:6px; border-bottom:1px solid #eee;"><strong>Quoted Price:</strong></td><td style="padding:6px; border-bottom:1px solid #eee;">GHS {{ dispatch.quoted_price }}</td></tr>
+    <tr><td style="padding:6px; border-bottom:1px solid #eee;"><strong>Amount Paid:</strong></td><td style="padding:6px; border-bottom:1px solid #eee;">GHS {{ dispatch.amount_paid }}</td></tr>
+    <tr><td style="padding:6px; border-bottom:1px solid #eee;"><strong>Balance Due:</strong></td><td style="padding:6px; border-bottom:1px solid #eee;">GHS {{ dispatch.balance_due }}</td></tr>
+  </table>
+</div>
+
+{% if dispatch.notes %}
+<div class="chart-section">
+  <div class="chart-title">Notes</div>
+  <p>{{ dispatch.notes }}</p>
+</div>
+{% endif %}
+
+<div class="chart-section" style="margin-top: 40px;">
+  <table style="width:100%;">
+    <tr>
+      <td style="width:33%; text-align:center; padding-top:60px; border-top:1px solid #333;">
+        <strong>Sender Signature</strong>
+      </td>
+      <td style="width:33%; text-align:center; padding-top:60px; border-top:1px solid #333;">
+        <strong>Driver Signature</strong>
+      </td>
+      <td style="width:33%; text-align:center; padding-top:60px; border-top:1px solid #333;">
+        <strong>Receiver Signature</strong>
+      </td>
+    </tr>
+  </table>
+</div>
+
+{% endblock %}

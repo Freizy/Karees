@@ -2,16 +2,25 @@ from datetime import date, timedelta
 
 from django.shortcuts import render
 from django.contrib.auth.decorators import login_required
+from django.db import connection
 from django.db.models import F, Sum, DecimalField, ExpressionWrapper, Q, Count
-from django.db.models.functions import Coalesce, TruncWeek, TruncMonth, TruncYear
+from django.db.models.functions import Coalesce, TruncWeek
+from django.http import JsonResponse
 
 from inventory.models import InventoryItem
 from procurement.models import GoodsReceipt
-from sales.models import SalesOrder
+from sales.models import SalesOrder, SalesOrderItem
 from hr.models import Attendance
 from hr.utils import close_stale_attendance, get_active_leave
 
-FINANCE_VISIBLE_ROLES = ['admin', 'manager', 'accountant']
+
+def health_check(request):
+    try:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1")
+        return JsonResponse({"status": "ok"})
+    except Exception as e:
+        return JsonResponse({"status": "error", "detail": str(e)}, status=500)
 
 
 @login_required
@@ -88,12 +97,41 @@ def dashboard_view(request):
     context['sales_trend_labels'] = [s['period'].strftime('%b %d') for s in sales_trend]
     context['sales_trend_data'] = [float(s['total']) for s in sales_trend]
 
-    try:
-        role = request.user.userprofile.role
-    except AttributeError:
-        role = None
+    # --- Best-performing items (all-time) ---
+    top_items = (
+        SalesOrderItem.objects
+        .values('item__name')
+        .annotate(
+            revenue=Sum(F('quantity') * F('unit_price'), output_field=DecimalField()),
+            qty_sold=Sum('quantity'),
+            order_count=Count('order', distinct=True),
+        )
+        .order_by('-revenue')[:10]
+    )
+    context['top_item_labels'] = [d['item__name'] for d in top_items]
+    context['top_item_revenue'] = [float(d['revenue']) for d in top_items]
+    context['top_item_qty'] = [int(d['qty_sold']) for d in top_items]
 
-    if role in FINANCE_VISIBLE_ROLES:
+    # --- Best-performing customers (all-time) ---
+    top_customers = (
+        SalesOrder.objects
+        .values('customer__name')
+        .annotate(
+            revenue=Coalesce(Sum('amount_paid'), 0, output_field=DecimalField()),
+            total_sales=Coalesce(Sum(F('items__quantity') * F('items__unit_price')), 0, output_field=DecimalField()),
+            order_count=Count('id'),
+            items_bought=Coalesce(Sum('items__quantity'), 0),
+        )
+        .order_by('-revenue')[:10]
+    )
+    context['top_cust_labels'] = [d['customer__name'] for d in top_customers]
+    context['top_cust_revenue'] = [float(d['revenue']) for d in top_customers]
+    context['top_cust_orders'] = [d['order_count'] for d in top_customers]
+    context['top_cust_items'] = [int(d['items_bought']) for d in top_customers]
+
+    # --- Finance summary (for users with finance-related roles) ---
+    user_roles = set(request.user.userroles.values_list('role', flat=True))
+    if request.user.is_superuser or user_roles.intersection({'admin', 'manager', 'accountant'}):
         unpaid_receipts = GoodsReceipt.objects.exclude(payment_status='paid').annotate(
             total_paid_db=Coalesce(Sum('payments__amount'), 0, output_field=DecimalField())
         ).annotate(

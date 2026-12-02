@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from accounts.models import UserProfile
+from accounts.models import UserProfile, UserRole
 from inventory.models import InventoryItem
 from sales.models import Customer, SalesOrder, SalesOrderItem
 
@@ -14,7 +14,8 @@ User = get_user_model()
 class SalesInvoiceTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(username='salesuser', password='StrongPass123!')
-        UserProfile.objects.create(user=self.user, role='sales')
+        self.profile = self.user.userprofile
+        UserRole.objects.create(user=self.user, role='sales')
 
         self.customer = Customer.objects.create(
             name='Test Customer',

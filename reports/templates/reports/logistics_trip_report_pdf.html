@@ -1,0 +1,43 @@
+{% extends 'reports/pdf_base.html' %}
+{% block pdf_content %}
+
+<div class="brand-header">
+  <div class="brand-name">KAREES FOODS</div>
+  <div class="brand-subtitle">Logistics Trip Report</div>
+</div>
+
+<div class="meta">Range: {{ start_date }} to {{ end_date }}</div>
+
+<div class="summary-box"><div class="summary-label">Total Trips</div><div class="summary-value">{{ total_trips }}</div></div>
+<div class="summary-box"><div class="summary-label">Delivered</div><div class="summary-value">{{ delivered }}</div></div>
+<div class="summary-box"><div class="summary-label">Revenue</div><div class="summary-value">GHS {{ total_revenue }}</div></div>
+<div class="summary-box"><div class="summary-label">Expenses</div><div class="summary-value">GHS {{ total_expenses }}</div></div>
+
+<div class="chart-section">
+    <div class="chart-title">Revenue by Driver</div>
+    {% for label in driver_labels %}
+    <table class="bar-table"><tr>
+        <td class="bar-label">{{ label }}</td>
+        <td class="bar-track"><span class="bar-fill blue"></span></td>
+        <td class="bar-value">GHS {{ driver_revenue|safe }}</td>
+    </tr></table>
+    {% endfor %}
+</div>
+
+<table>
+    <thead><tr><th>Dispatch</th><th>Customer</th><th>Driver</th><th>Date</th><th>Status</th><th>Revenue</th></tr></thead>
+    <tbody>
+        {% for d in dispatches %}
+        <tr>
+            <td>{{ d.dispatch_number }}</td>
+            <td>{{ d.customer.name }}</td>
+            <td>{{ d.driver.get_full_name|default:d.driver.username }}</td>
+            <td>{{ d.dispatch_date }}</td>
+            <td>{{ d.get_status_display }}</td>
+            <td>GHS {{ d.quoted_price }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

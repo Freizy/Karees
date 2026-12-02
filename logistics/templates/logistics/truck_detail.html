@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Truck {{ truck.registration_number }}{% endblock %}
+{% block page_title %}Truck {{ truck.registration_number }}{% endblock %}
+{% block content %}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Truck Details</div>
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    <tr><th>Registration #</th><td>{{ truck.registration_number }}</td></tr>
+                    <tr><th>Plate #</th><td>{{ truck.plate_number }}</td></tr>
+                    <tr><th>Type</th><td>{{ truck.get_truck_type_display }}</td></tr>
+                    <tr><th>Capacity</th><td>{{ truck.capacity_tons }} tons</td></tr>
+                    <tr><th>Status</th><td><span class="badge bg-{% if truck.status == 'available' %}success{% elif truck.status == 'in_transit' %}warning{% elif truck.status == 'maintenance' %}danger{% else %}secondary{% endif %}">{{ truck.get_status_display }}</span></td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Recent Dispatches</div>
+            <div class="card-body">
+                {% if recent_dispatches %}
+                <table class="table table-sm">
+                    <thead><tr><th>Dispatch</th><th>Customer</th><th>Date</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for d in recent_dispatches %}
+                        <tr>
+                            <td><a href="{% url 'dispatch_detail' d.pk %}">{{ d.dispatch_number }}</a></td>
+                            <td>{{ d.customer.name }}</td>
+                            <td>{{ d.dispatch_date }}</td>
+                            <td><span class="badge bg-secondary">{{ d.get_status_display }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted mb-0">No dispatch history.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<a href="{% url 'truck_edit' truck.pk %}" class="btn btn-outline-primary">Edit</a>
+<a href="{% url 'truck_list' %}" class="btn btn-secondary">Back to List</a>
+
+{% endblock %}

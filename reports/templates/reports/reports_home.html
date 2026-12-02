@@ -1,13 +1,11 @@
 {% extends 'base.html' %}
-<!-- title -->
 {% block title %}Reports{% endblock %}
-<!-- content -->
 {% block content %}
 
 <h2 class="mb-4">Reports</h2>
 
 <div class="row">
-    {% if role == 'admin' or role == 'manager' or role == 'warehouse' %}
+    {% if 'warehouse' in user_roles or 'admin' in user_roles %}
     <div class="col-md-4 mb-3">
         <div class="card h-100">
             <div class="card-body">
@@ -19,7 +17,7 @@
     </div>
     {% endif %}
 
-    {% if role == 'admin' or role == 'manager' or role == 'production' %}
+    {% if 'production' in user_roles or 'admin' in user_roles %}
     <div class="col-md-4 mb-3">
         <div class="card h-100">
             <div class="card-body">
@@ -31,7 +29,7 @@
     </div>
     {% endif %}
 
-    {% if role == 'admin' or role == 'manager' or role == 'lab' %}
+    {% if 'lab' in user_roles or 'admin' in user_roles %}
     <div class="col-md-4 mb-3">
         <div class="card h-100">
             <div class="card-body">
@@ -43,7 +41,7 @@
     </div>
     {% endif %}
 
-    {% if role == 'admin' or role == 'manager' or role == 'sales' or role == 'accountant' %}
+    {% if 'sales' in user_roles or 'accountant' in user_roles or 'admin' in user_roles %}
     <div class="col-md-4 mb-3">
         <div class="card h-100">
             <div class="card-body">
@@ -55,7 +53,7 @@
     </div>
     {% endif %}
 
-    {% if role == 'admin' or role == 'manager' or role == 'accountant' %}
+    {% if 'accountant' in user_roles or 'admin' in user_roles %}
     <div class="col-md-4 mb-3">
         <div class="card h-100">
             <div class="card-body">
@@ -80,6 +78,36 @@
                 <h5 class="card-title">Expenses</h5>
                 <p class="card-text text-muted">Operating costs grouped by category.</p>
                 <a href="{% url 'expense_report' %}" class="btn btn-primary btn-sm">Open</a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    {% if 'logistics' in user_roles or 'admin' in user_roles %}
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Logistics Trips</h5>
+                <p class="card-text text-muted">Trip summary, revenue, and driver performance.</p>
+                <a href="{% url 'logistics_trip_report' %}" class="btn btn-primary btn-sm">Open</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Logistics Expenses</h5>
+                <p class="card-text text-muted">Trip expenses by type and dispatch.</p>
+                <a href="{% url 'logistics_expense_report' %}" class="btn btn-primary btn-sm">Open</a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100">
+            <div class="card-body">
+                <h5 class="card-title">Logistics Profitability</h5>
+                <p class="card-text text-muted">Revenue vs expenses per trip and route.</p>
+                <a href="{% url 'logistics_profitability_report' %}" class="btn btn-primary btn-sm">Open</a>
             </div>
         </div>
     </div>

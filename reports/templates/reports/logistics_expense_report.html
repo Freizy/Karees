@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Logistics Expense Report{% endblock %}
+{% block content %}
+
+<h2 class="mb-3">Logistics Expense Report</h2>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div></div>
+    <a href="{% url 'logistics_expense_report_pdf' %}" class="btn btn-outline-secondary">Export PDF</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <label class="form-label">From</label>
+        <input type="date" name="start" class="form-control" value="{{ start_date|date:'Y-m-d' }}" />
+    </div>
+    <div class="col-auto">
+        <label class="form-label">To</label>
+        <input type="date" name="end" class="form-control" value="{{ end_date|date:'Y-m-d' }}" />
+    </div>
+    <div class="col-auto align-self-end">
+        <button class="btn btn-primary">Filter</button>
+    </div>
+</form>
+
+<div class="row mb-3">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h6 class="text-muted">Total Expenses</h6>
+                <h3 class="text-danger">GHS {{ grand_total }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if type_labels %}
+<div class="card mb-4">
+    <div class="card-header">Expenses by Type</div>
+    <div class="card-body">
+        <canvas id="expenseTypeChart" height="300"></canvas>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-sm">
+            <thead><tr><th>Dispatch #</th><th>Type</th><th>Amount</th><th>Description</th><th>By</th><th>Date</th></tr></thead>
+            <tbody>
+                {% for e in expenses %}
+                <tr>
+                    <td>{{ e.dispatch.dispatch_number }}</td>
+                    <td>{{ e.get_expense_type_display }}</td>
+                    <td>GHS {{ e.amount }}</td>
+                    <td>{{ e.description|default:"—" }}</td>
+                    <td>{{ e.recorded_by.username|default:"—" }}</td>
+                    <td>{{ e.created_at|date:"d M Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-muted">No expenses in this range.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<a href="{% url 'reports_home' %}" class="btn btn-secondary mt-3">Back to reports</a>
+
+{% if type_labels %}
+<script>
+new Chart(document.getElementById('expenseTypeChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ type_labels|safe }},
+    datasets: [{
+      label: 'Amount (GHS)',
+      data: {{ type_totals|safe }},
+      backgroundColor: ['#dc3545', '#ffc107', '#0d6efd', '#198754', '#6f42c1', '#fd7e14', '#20c997'],
+      borderRadius: 4
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { x: { beginAtZero: true } }
+  }
+});
+</script>
+{% endif %}
+
+{% endblock %}

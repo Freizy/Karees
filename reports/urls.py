@@ -24,4 +24,11 @@ urlpatterns = [
 
     path('expenses/', views.expense_report, name='expense_report'),
     path('expenses/pdf/', views.expense_report_pdf, name='expense_report_pdf'),
+
+    path('logistics/trips/', views.logistics_trip_report, name='logistics_trip_report'),
+    path('logistics/trips/pdf/', views.logistics_trip_report_pdf, name='logistics_trip_report_pdf'),
+    path('logistics/expenses/', views.logistics_expense_report, name='logistics_expense_report'),
+    path('logistics/expenses/pdf/', views.logistics_expense_report_pdf, name='logistics_expense_report_pdf'),
+    path('logistics/profitability/', views.logistics_profitability_report, name='logistics_profitability_report'),
+    path('logistics/profitability/pdf/', views.logistics_profitability_report_pdf, name='logistics_profitability_report_pdf'),
 ]

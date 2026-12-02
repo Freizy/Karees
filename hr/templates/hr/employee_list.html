@@ -19,7 +19,13 @@
         {% for profile in page_obj %}
         <tr>
           <td>{{ profile.user.get_full_name|default:profile.user.username }}</td>
-          <td>{{ profile.get_role_display }}</td>
+          <td>
+            {% for ur in profile.user.userroles.all %}
+              <span class="badge bg-secondary">{{ ur.get_role_display }}</span>
+            {% empty %}
+              <span class="text-muted">No roles</span>
+            {% endfor %}
+          </td>
           <td>{{ profile.department.name|default:"—" }}</td>
           <td>{{ profile.position|default:"—" }}</td>
           <td>{{ profile.hire_date|default:"—" }}</td>

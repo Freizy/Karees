@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Fleet{% endblock %}
+{% block page_title %}Fleet Management{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div></div>
+    <a href="{% url 'truck_create' %}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Add Truck</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <select name="status" class="form-select form-select-sm">
+            <option value="">All Status</option>
+            <option value="available" {% if status_filter == 'available' %}selected{% endif %}>Available</option>
+            <option value="in_transit" {% if status_filter == 'in_transit' %}selected{% endif %}>In Transit</option>
+            <option value="maintenance" {% if status_filter == 'maintenance' %}selected{% endif %}>Maintenance</option>
+        </select>
+    </div>
+    <div class="col-auto"><button class="btn btn-sm btn-outline-primary">Filter</button></div>
+</form>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-sm table-hover">
+            <thead><tr><th>Reg #</th><th>Plate</th><th>Type</th><th>Capacity</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                {% for t in page_obj %}
+                <tr>
+                    <td><a href="{% url 'truck_detail' t.pk %}">{{ t.registration_number }}</a></td>
+                    <td>{{ t.plate_number }}</td>
+                    <td>{{ t.get_truck_type_display }}</td>
+                    <td>{{ t.capacity_tons }} tons</td>
+                    <td><span class="badge bg-{% if t.status == 'available' %}success{% elif t.status == 'in_transit' %}warning{% elif t.status == 'maintenance' %}danger{% else %}secondary{% endif %}">{{ t.get_status_display }}</span></td>
+                    <td><a href="{% url 'truck_edit' t.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-muted">No trucks found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav><ul class="pagination justify-content-center mt-3">
+    {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}">&laquo;</a></li>{% endif %}
+    {% for num in page_obj.paginator.page_range %}
+    <li class="page-item {% if page_obj.number == num %}active{% endif %}"><a class="page-link" href="?page={{ num }}">{{ num }}</a></li>
+    {% endfor %}
+    {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}">&raquo;</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,129 @@
+{
+  "name": "karees-erp-desktop",
+  "version": "0.1.5",
+  "description": "Karees ERP desktop shell - hosts local Django server in Electron",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "predist": "node ../scripts/build_predist_check.js",
+    "dist": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.0.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.0.0"
+  },
+  "build": {
+    "appId": "com.karees.erp",
+    "productName": "Karees ERP",
+    "files": [
+      "main.js",
+      "preload.js"
+    ],
+    "extraResources": [
+      {
+        "from": "../manage.py",
+        "to": "backend/manage.py"
+      },
+      {
+        "from": "../requirements.txt",
+        "to": "backend/requirements.txt"
+      },
+      {
+        "from": "../karees_erp_project",
+        "to": "backend/karees_erp_project",
+        "filter": ["**/*", "!**/__pycache__", "!**/*.pyc"]
+      },
+      {
+        "from": "../accounts",
+        "to": "backend/accounts",
+        "filter": ["**/*", "!**/__pycache__", "!**/*.pyc"]
+      },
+      {
+        "from": "../dashboard",
+        "to": "backend/dashboard",
+        "filter": ["**/*", "!**/__pycache__", "!**/*.pyc"]
+      },
+      {
+        "from": "../finance",
+        "to": "backend/finance",
+        "filter": ["**/*", "!**/__pycache__", "!**/*.pyc"]
+      },
+      {
+        "from": "../hr",
+        "to": "backend/hr",
+        "filter": ["**/*", "!**/__pycache__", "!**/*.pyc"]
+      },
+      {
+        "from": "../inventory",
+        "to": "backend/inventory",
+        "filter": ["**/*", "!**/__pycache__", "!**/*.pyc"]
+      },
+      {
+        "from": "../logistics",
+        "to": "backend/logistics",
+        "filter": ["**/*", "!**/__pycache__", "!**/*.pyc"]
+      },
+      {
+        "from": "../procurement",
+        "to": "backend/procurement",
+        "filter": ["**/*", "!**/__pycache__", "!**/*.pyc"]
+      },
+      {
+        "from": "../production",
+        "to": "backend/production",
+        "filter": ["**/*", "!**/__pycache__", "!**/*.pyc"]
+      },
+      {
+        "from": "../quality",
+        "to": "backend/quality",
+        "filter": ["**/*", "!**/__pycache__", "!**/*.pyc"]
+      },
+      {
+        "from": "../reports",
+        "to": "backend/reports",
+        "filter": ["**/*", "!**/__pycache__", "!**/*.pyc"]
+      },
+      {
+        "from": "../sales",
+        "to": "backend/sales",
+        "filter": ["**/*", "!**/__pycache__", "!**/*.pyc"]
+      },
+      {
+        "from": "../templates",
+        "to": "backend/templates",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "../static",
+        "to": "backend/static",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "../staticfiles",
+        "to": "backend/staticfiles",
+        "filter": ["**/*"]
+      },
+      {
+        "from": "python",
+        "to": "python"
+      }
+    ],
+    "win": {
+      "target": ["nsis"],
+      "icon": "../static/img/favicon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": false,
+      "perMachine": false,
+      "deleteAppDataOnUninstall": false
+    },
+    "publish": {
+      "provider": "generic",
+      "url": "https://updates.karees.example/desktop"
+    }
+  }
+}

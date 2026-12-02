@@ -1,0 +1,51 @@
+{% extends 'base.html' %}
+{% block title %}Container {{ container.container_number }}{% endblock %}
+{% block page_title %}Container {{ container.container_number }}{% endblock %}
+{% block content %}
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Container Details</div>
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    <tr><th>Container #</th><td>{{ container.container_number }}</td></tr>
+                    <tr><th>Seal #</th><td>{{ container.seal_number|default:"—" }}</td></tr>
+                    <tr><th>Size</th><td>{{ container.get_container_size_display }}</td></tr>
+                    <tr><th>Type</th><td>{{ container.get_container_type_display }}</td></tr>
+                    <tr><th>Status</th><td><span class="badge bg-{% if container.status == 'available' %}success{% elif container.status == 'in_transit' %}warning{% else %}danger{% endif %}">{{ container.get_status_display }}</span></td></tr>
+                    <tr><th>Notes</th><td>{{ container.notes|default:"—" }}</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">Movement History</div>
+            <div class="card-body">
+                {% if movements %}
+                <table class="table table-sm">
+                    <thead><tr><th>Date</th><th>Location</th><th>Status</th><th>By</th></tr></thead>
+                    <tbody>
+                        {% for m in movements %}
+                        <tr>
+                            <td>{{ m.timestamp|date:"d M Y H:i" }}</td>
+                            <td>{{ m.location }}</td>
+                            <td><span class="badge bg-secondary">{{ m.get_status_display }}</span></td>
+                            <td>{{ m.recorded_by.username|default:"—" }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p class="text-muted mb-0">No movement history.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<a href="{% url 'container_edit' container.pk %}" class="btn btn-outline-primary">Edit</a>
+<a href="{% url 'container_list' %}" class="btn btn-secondary">Back to List</a>
+
+{% endblock %}

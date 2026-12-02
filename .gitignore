@@ -1,5 +1,7 @@
 # Environment
 .env
+.env.*
+!.env.example
 
 # Python
 __pycache__/
@@ -12,11 +14,18 @@ dist/
 build/
 eggs/
 *.whl
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 
 # Virtual environment
 karees/
 venv/
 .venv/
+
+# Node.js
+node_modules/
+.npm/
 
 # IDE
 .vscode/
@@ -33,6 +42,10 @@ Desktop.ini
 *.log
 db.sqlite3
 media/
+staticfiles/
+
+# Electron build output
+electron/dist/
 
 # Coverage
 htmlcov/

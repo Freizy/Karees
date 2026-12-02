@@ -2,26 +2,21 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from functools import wraps
 
-FULL_ACCESS_ROLES = ['admin', 'manager']
 
 def role_required(*allowed_roles):
     """
-    Usage: @role_required('warehouse')
-    Admin and Manager always have full access regardless of listed roles.
+    Usage: @role_required('warehouse', 'sales')
+    Checks if the user has at least one of the listed roles.
+    Users can have multiple roles — any match grants access.
     """
     def decorator(view_func):
         @wraps(view_func)
         @login_required
         def _wrapped_view(request, *args, **kwargs):
-            try:
-                profile = request.user.userprofile
-            except AttributeError:
-                raise PermissionDenied("No profile found for this user. Contact admin.")
-
-            if profile.role in FULL_ACCESS_ROLES or profile.role in allowed_roles:
+            if request.user.is_superuser:
                 return view_func(request, *args, **kwargs)
-            else:
+            if not request.user.userroles.filter(role__in=allowed_roles).exists():
                 raise PermissionDenied("You do not have permission to access this page.")
-
+            return view_func(request, *args, **kwargs)
         return _wrapped_view
     return decorator

@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% block title %}Logistics Trip Report{% endblock %}
+{% block content %}
+
+<h2 class="mb-3">Logistics Trip Report</h2>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div></div>
+    <a href="{% url 'logistics_trip_report_pdf' %}" class="btn btn-outline-secondary">Export PDF</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <label class="form-label">From</label>
+        <input type="date" name="start" class="form-control" value="{{ start_date|date:'Y-m-d' }}" />
+    </div>
+    <div class="col-auto">
+        <label class="form-label">To</label>
+        <input type="date" name="end" class="form-control" value="{{ end_date|date:'Y-m-d' }}" />
+    </div>
+    <div class="col-auto align-self-end">
+        <button class="btn btn-primary">Filter</button>
+    </div>
+</form>
+
+<div class="row mb-3">
+    <div class="col-md-2"><div class="card"><div class="card-body"><h6 class="text-muted">Total Trips</h6><h4>{{ total_trips }}</h4></div></div></div>
+    <div class="col-md-2"><div class="card"><div class="card-body"><h6 class="text-muted">Delivered</h6><h4 class="text-success">{{ delivered }}</h4></div></div></div>
+    <div class="col-md-2"><div class="card"><div class="card-body"><h6 class="text-muted">In Transit</h6><h4 class="text-warning">{{ in_transit }}</h4></div></div></div>
+    <div class="col-md-2"><div class="card"><div class="card-body"><h6 class="text-muted">Cancelled</h6><h4 class="text-danger">{{ cancelled }}</h4></div></div></div>
+    <div class="col-md-2"><div class="card"><div class="card-body"><h6 class="text-muted">Revenue</h6><h4>GHS {{ total_revenue }}</h4></div></div></div>
+    <div class="col-md-2"><div class="card"><div class="card-body"><h6 class="text-muted">Expenses</h6><h4 class="text-danger">GHS {{ total_expenses }}</h4></div></div></div>
+</div>
+
+{% if driver_labels %}
+<div class="card mb-4">
+    <div class="card-header">Revenue by Driver</div>
+    <div class="card-body">
+        <canvas id="driverChart" height="300"></canvas>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-sm">
+            <thead><tr><th>Dispatch #</th><th>Customer</th><th>Driver</th><th>Date</th><th>Status</th><th>Revenue</th></tr></thead>
+            <tbody>
+                {% for d in dispatches %}
+                <tr>
+                    <td>{{ d.dispatch_number }}</td>
+                    <td>{{ d.customer.name }}</td>
+                    <td>{{ d.driver.get_full_name|default:d.driver.username }}</td>
+                    <td>{{ d.dispatch_date }}</td>
+                    <td><span class="badge bg-secondary">{{ d.get_status_display }}</span></td>
+                    <td>GHS {{ d.quoted_price }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-muted">No dispatches in this range.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<a href="{% url 'reports_home' %}" class="btn btn-secondary mt-3">Back to reports</a>
+
+{% if driver_labels %}
+<script>
+new Chart(document.getElementById('driverChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ driver_labels|safe }},
+    datasets: [
+      { label: 'Revenue (GHS)', data: {{ driver_revenue|safe }}, backgroundColor: '#0d6efd', yAxisID: 'y' },
+      { label: 'Trips', data: {{ driver_trips|safe }}, type: 'line', borderColor: '#198754', backgroundColor: 'transparent', yAxisID: 'y1', tension: 0.3 }
+    ]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'top' } },
+    scales: {
+      y: { beginAtZero: true, position: 'left', title: { display: true, text: 'GHS' } },
+      y1: { beginAtZero: true, position: 'right', grid: { drawOnChartArea: false }, title: { display: true, text: 'Trips' } }
+    }
+  }
+});
+</script>
+{% endif %}
+
+{% endblock %}

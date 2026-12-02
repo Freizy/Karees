@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+{% block title %}Routes{% endblock %}
+{% block page_title %}Routes{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div></div>
+    <a href="{% url 'route_create' %}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Add Route</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-sm table-hover">
+            <thead><tr><th>Name</th><th>Origin</th><th>Destination</th><th>Distance</th><th>Est. Hours</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+                {% for r in routes %}
+                <tr>
+                    <td>{{ r.name }}</td>
+                    <td>{{ r.origin }}</td>
+                    <td>{{ r.destination }}</td>
+                    <td>{% if r.distance_km %}{{ r.distance_km }} km{% else %}—{% endif %}</td>
+                    <td>{% if r.estimated_hours %}{{ r.estimated_hours }} hrs{% else %}—{% endif %}</td>
+                    <td><span class="badge bg-{% if r.is_active %}success{% else %}secondary{% endif %}">{% if r.is_active %}Active{% else %}Inactive{% endif %}</span></td>
+                    <td><a href="{% url 'route_edit' r.pk %}" class="btn btn-sm btn-outline-primary"><i class="bi bi-pencil"></i></a></td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-muted">No routes found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}

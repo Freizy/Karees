@@ -10,7 +10,7 @@ from django.db.models import Count, Q
 from django.utils import timezone
 
 from accounts.decorators import role_required
-from accounts.models import UserProfile
+from accounts.models import UserProfile, UserRole
 from finance.models import Expense
 
 from .models import Department, Attendance, LeaveRequest, Payroll
@@ -20,7 +20,7 @@ from .utils import get_active_leave, close_stale_attendance, WORK_START_TIME, fo
 
 # ---------- DASHBOARD ----------
 
-@role_required()
+@role_required('admin', 'manager')
 def hr_dashboard(request):
     today = date.today()
 
@@ -33,8 +33,8 @@ def hr_dashboard(request):
     dept_labels = [d.name for d in dept_qs]
     dept_values = [d.count for d in dept_qs]
 
-    role_qs = UserProfile.objects.filter(is_active_staff=True).values('role').annotate(count=Count('id'))
-    role_display = dict(UserProfile.ROLE_CHOICES)
+    role_qs = UserRole.objects.values('role').annotate(count=Count('id'))
+    role_display = dict(UserRole.ROLE_CHOICES)
     role_labels = [role_display.get(r['role'], r['role']) for r in role_qs]
     role_values = [r['count'] for r in role_qs]
 
@@ -73,7 +73,7 @@ def hr_dashboard(request):
 
 # ---------- EMPLOYEES ----------
 
-@role_required()
+@role_required('admin', 'manager')
 def employee_list(request):
     employees = UserProfile.objects.select_related('user', 'department').order_by('user__first_name', 'user__username')
     paginator = Paginator(employees, 25)
@@ -82,7 +82,7 @@ def employee_list(request):
     return render(request, 'hr/employee_list.html', {'page_obj': page_obj})
 
 
-@role_required()
+@role_required('admin', 'manager')
 def employee_edit(request, pk):
     profile = get_object_or_404(UserProfile, pk=pk)
     if request.method == 'POST':
@@ -96,7 +96,7 @@ def employee_edit(request, pk):
     return render(request, 'hr/employee_form.html', {'form': form, 'profile': profile})
 
 
-@role_required()
+@role_required('admin', 'manager')
 def employee_toggle_active(request, pk):
     profile = get_object_or_404(UserProfile, pk=pk)
     if request.method == 'POST':
@@ -109,13 +109,13 @@ def employee_toggle_active(request, pk):
 
 # ---------- DEPARTMENTS ----------
 
-@role_required()
+@role_required('admin', 'manager')
 def department_list(request):
     departments = Department.objects.all()
     return render(request, 'hr/department_list.html', {'departments': departments})
 
 
-@role_required()
+@role_required('admin', 'manager')
 def department_create(request):
     if request.method == 'POST':
         form = DepartmentForm(request.POST)
@@ -128,7 +128,7 @@ def department_create(request):
     return render(request, 'hr/department_form.html', {'form': form})
 
 
-@role_required()
+@role_required('admin', 'manager')
 def department_edit(request, pk):
     department = get_object_or_404(Department, pk=pk)
     if request.method == 'POST':
@@ -142,7 +142,7 @@ def department_edit(request, pk):
     return render(request, 'hr/department_form.html', {'form': form, 'editing': True, 'department': department})
 
 
-@role_required()
+@role_required('admin', 'manager')
 def department_toggle_active(request, pk):
     department = get_object_or_404(Department, pk=pk)
     if request.method == 'POST':
@@ -155,14 +155,14 @@ def department_toggle_active(request, pk):
 
 # ---------- ATTENDANCE ----------
 
-@role_required()
+@role_required('admin', 'manager')
 def attendance_list(request):
     selected_date = request.GET.get('date', str(date.today()))
     records = Attendance.objects.select_related('user').filter(date=selected_date)
     return render(request, 'hr/attendance_list.html', {'records': records, 'selected_date': selected_date})
 
 
-@role_required()
+@role_required('admin', 'manager')
 def attendance_edit(request, pk):
     record = get_object_or_404(Attendance, pk=pk)
     if request.method == 'POST':
@@ -241,7 +241,7 @@ def attendance_sign_out(request):
 
 # ---------- LEAVE REQUESTS ----------
 
-@role_required()
+@role_required('admin', 'manager')
 def leave_request_list(request):
     requests_qs = LeaveRequest.objects.select_related('user').order_by('-applied_on')
     paginator = Paginator(requests_qs, 25)
@@ -250,7 +250,7 @@ def leave_request_list(request):
     return render(request, 'hr/leave_request_list.html', {'page_obj': page_obj})
 
 
-@role_required()
+@role_required('admin', 'manager')
 def leave_request_create(request):
     if request.method == 'POST':
         form = LeaveRequestForm(request.POST)
@@ -263,7 +263,7 @@ def leave_request_create(request):
     return render(request, 'hr/leave_request_form.html', {'form': form})
 
 
-@role_required()
+@role_required('admin', 'manager')
 def leave_request_approve(request, pk):
     leave = get_object_or_404(LeaveRequest, pk=pk)
     if request.method == 'POST':
@@ -275,7 +275,7 @@ def leave_request_approve(request, pk):
     return redirect('hr_leave_request_list')
 
 
-@role_required()
+@role_required('admin', 'manager')
 def leave_request_reject(request, pk):
     leave = get_object_or_404(LeaveRequest, pk=pk)
     if request.method == 'POST':
@@ -289,7 +289,7 @@ def leave_request_reject(request, pk):
 
 # ---------- PAYROLL ----------
 
-@role_required()
+@role_required('admin', 'manager')
 def payroll_list(request):
     records = Payroll.objects.select_related('user').order_by('-year', '-month')
     paginator = Paginator(records, 25)
@@ -298,7 +298,7 @@ def payroll_list(request):
     return render(request, 'hr/payroll_list.html', {'page_obj': page_obj})
 
 
-@role_required()
+@role_required('admin', 'manager')
 def payroll_create(request):
     if request.method == 'POST':
         form = PayrollForm(request.POST)
@@ -313,7 +313,7 @@ def payroll_create(request):
     return render(request, 'hr/payroll_form.html', {'form': form})
 
 
-@role_required()
+@role_required('admin', 'manager')
 def payroll_mark_paid(request, pk):
     payroll = get_object_or_404(Payroll, pk=pk)
     if request.method == 'POST' and not payroll.paid:

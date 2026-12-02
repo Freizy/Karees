@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+{% block title %}{% if editing %}Edit Dispatch{% else %}New Dispatch{% endif %}{% endblock %}
+{% block page_title %}{% if editing %}Edit Dispatch {{ dispatch.dispatch_number }}{% else %}New Dispatch{% endif %}{% endblock %}
+{% block content %}
+
+<form method="post">
+    {% csrf_token %}
+
+    <div class="card mb-3">
+        <div class="card-header">Dispatch Details</div>
+        <div class="card-body">
+            <div class="row g-3">
+                <div class="col-md-4">{{ form.customer|as_crispy_field }}</div>
+                <div class="col-md-4">{{ form.route|as_crispy_field }}</div>
+                <div class="col-md-4">{{ form.port_of_loading|as_crispy_field }}</div>
+                <div class="col-md-4">{{ form.truck|as_crispy_field }}</div>
+                <div class="col-md-4">{{ form.driver|as_crispy_field }}</div>
+                <div class="col-md-4">{{ form.quoted_price|as_crispy_field }}</div>
+                <div class="col-md-6">{{ form.destination_address|as_crispy_field }}</div>
+                <div class="col-md-3">{{ form.dispatch_date|as_crispy_field }}</div>
+                <div class="col-md-3">{{ form.estimated_delivery|as_crispy_field }}</div>
+                <div class="col-12">{{ form.notes|as_crispy_field }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card mb-3">
+        <div class="card-header">Containers</div>
+        <div class="card-body">
+            {{ formset.management_form }}
+            <table class="table table-sm">
+                <thead><tr><th>Container</th><th>Seal Number</th><th>Notes</th><th>Delete</th></tr></thead>
+                <tbody>
+                    {% for form in formset %}
+                    <tr>
+                        <td>{{ form.container }}</td>
+                        <td>{{ form.seal_number }}</td>
+                        <td>{{ form.notes }}</td>
+                        <td>{% if form.instance.pk %}{{ form.DELETE }}{% endif %}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">{% if editing %}Update Dispatch{% else %}Create Dispatch{% endif %}</button>
+    <a href="{% if editing %}{% url 'dispatch_detail' dispatch.pk %}{% else %}{% url 'dispatch_list' %}{% endif %}" class="btn btn-secondary">Cancel</a>
+</form>
+
+{% endblock %}

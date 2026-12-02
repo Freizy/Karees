@@ -32,8 +32,7 @@ def _date_range(request, default_days=30):
 
 @role_required('warehouse', 'production', 'lab', 'sales', 'accountant')
 def reports_home(request):
-    role = request.user.userprofile.role
-    return render(request, 'reports/reports_home.html', {'role': role})
+    return render(request, 'reports/reports_home.html')
 
 
 # ---------------- INVENTORY ----------------
@@ -348,3 +347,157 @@ def expense_report(request):
 def expense_report_pdf(request):
     context = _expense_context(request)
     return render_to_pdf('reports/expense_report_pdf.html', context, 'expense_report.pdf')
+
+
+# ---------------- LOGISTICS ----------------
+
+def _logistics_trip_context(request):
+    from logistics.models import Dispatch
+    start_date, end_date = _date_range(request)
+    dispatches = Dispatch.objects.filter(
+        dispatch_date__range=[start_date, end_date]
+    ).select_related('customer', 'truck', 'driver')
+
+    total_revenue = dispatches.aggregate(
+        total=Coalesce(Sum('quoted_price'), 0, output_field=DecimalField())
+    )['total']
+    total_expenses = dispatches.aggregate(
+        total=Coalesce(Sum('expenses__amount'), 0, output_field=DecimalField())
+    )['total']
+    delivered = dispatches.filter(status='delivered').count()
+    in_transit = dispatches.filter(status='in_transit').count()
+    cancelled = dispatches.filter(status='cancelled').count()
+
+    # Per-driver summary
+    driver_data = (
+        dispatches.values('driver__first_name', 'driver__username')
+        .annotate(
+            trips=Count('id'),
+            revenue=Coalesce(Sum('quoted_price'), 0, output_field=DecimalField()),
+        )
+        .order_by('-revenue')
+    )
+    driver_labels = [d['driver__first_name'] or d['driver__username'] for d in driver_data]
+    driver_revenue = [float(d['revenue']) for d in driver_data]
+    driver_trips = [d['trips'] for d in driver_data]
+
+    return {
+        'start_date': start_date,
+        'end_date': end_date,
+        'dispatches': dispatches.order_by('-dispatch_date'),
+        'total_revenue': total_revenue,
+        'total_expenses': total_expenses,
+        'profit': total_revenue - total_expenses,
+        'delivered': delivered,
+        'in_transit': in_transit,
+        'cancelled': cancelled,
+        'total_trips': dispatches.count(),
+        'driver_labels': driver_labels,
+        'driver_revenue': driver_revenue,
+        'driver_trips': driver_trips,
+    }
+
+
+@role_required('admin', 'manager', 'logistics')
+def logistics_trip_report(request):
+    return render(request, 'reports/logistics_trip_report.html', _logistics_trip_context(request))
+
+
+@role_required('admin', 'manager', 'logistics')
+def logistics_trip_report_pdf(request):
+    context = _logistics_trip_context(request)
+    return render_to_pdf('reports/logistics_trip_report_pdf.html', context, 'logistics_trip_report.pdf')
+
+
+def _logistics_expense_context(request):
+    from logistics.models import TripExpense, Dispatch
+    start_date, end_date = _date_range(request)
+    expenses = TripExpense.objects.filter(
+        dispatch__dispatch_date__range=[start_date, end_date]
+    ).select_related('dispatch', 'recorded_by')
+
+    by_type = expenses.values('expense_type').annotate(
+        total=Coalesce(Sum('amount'), 0, output_field=DecimalField()),
+        count=Count('id'),
+    ).order_by('-total')
+    type_labels = [dict(TripExpense.EXPENSE_TYPE_CHOICES).get(d['expense_type'], d['expense_type']) for d in by_type]
+    type_totals = [float(d['total']) for d in by_type]
+
+    grand_total = expenses.aggregate(total=Coalesce(Sum('amount'), 0, output_field=DecimalField()))['total']
+
+    return {
+        'start_date': start_date,
+        'end_date': end_date,
+        'expenses': expenses.order_by('-created_at'),
+        'grand_total': grand_total,
+        'type_labels': type_labels,
+        'type_totals': type_totals,
+    }
+
+
+@role_required('admin', 'manager', 'logistics')
+def logistics_expense_report(request):
+    return render(request, 'reports/logistics_expense_report.html', _logistics_expense_context(request))
+
+
+@role_required('admin', 'manager', 'logistics')
+def logistics_expense_report_pdf(request):
+    context = _logistics_expense_context(request)
+    return render_to_pdf('reports/logistics_expense_report_pdf.html', context, 'logistics_expense_report.pdf')
+
+
+def _logistics_profitability_context(request):
+    from logistics.models import Dispatch
+    start_date, end_date = _date_range(request)
+    dispatches = Dispatch.objects.filter(
+        dispatch_date__range=[start_date, end_date],
+        status='delivered',
+    ).select_related('customer', 'truck', 'driver')
+
+    rows = []
+    for d in dispatches:
+        expenses = d.total_expenses
+        rows.append({
+            'dispatch': d,
+            'revenue': d.quoted_price,
+            'expenses': expenses,
+            'profit': d.quoted_price - expenses,
+        })
+
+    total_revenue = sum(r['revenue'] for r in rows)
+    total_expenses = sum(r['expenses'] for r in rows)
+
+    # Per-route profitability
+    route_data = (
+        dispatches.values('route__name')
+        .annotate(
+            trips=Count('id'),
+            revenue=Coalesce(Sum('quoted_price'), 0, output_field=DecimalField()),
+            expenses=Coalesce(Sum('expenses__amount'), 0, output_field=DecimalField()),
+        )
+        .order_by('-revenue')
+    )
+    route_labels = [d['route__name'] or 'No Route' for d in route_data]
+    route_profit = [float(d['revenue'] - d['expenses']) for d in route_data]
+
+    return {
+        'start_date': start_date,
+        'end_date': end_date,
+        'rows': rows,
+        'total_revenue': total_revenue,
+        'total_expenses': total_expenses,
+        'total_profit': total_revenue - total_expenses,
+        'route_labels': route_labels,
+        'route_profit': route_profit,
+    }
+
+
+@role_required('admin', 'manager', 'logistics')
+def logistics_profitability_report(request):
+    return render(request, 'reports/logistics_profitability_report.html', _logistics_profitability_context(request))
+
+
+@role_required('admin', 'manager', 'logistics')
+def logistics_profitability_report_pdf(request):
+    context = _logistics_profitability_context(request)
+    return render_to_pdf('reports/logistics_profitability_report_pdf.html', context, 'logistics_profitability.pdf')

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Expenses - {{ dispatch.dispatch_number }}{% endblock %}
+{% block page_title %}Expenses — {{ dispatch.dispatch_number }}{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <span class="badge bg-secondary fs-6">{{ dispatch.get_status_display }}</span>
+        <span class="ms-2 text-muted">{{ dispatch.customer.name }} — {{ dispatch.destination_address }}</span>
+    </div>
+    <a href="{% url 'trip_expense_create' dispatch.pk %}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>Add Expense</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-sm table-hover">
+            <thead><tr><th>Type</th><th>Amount</th><th>Description</th><th>Receipt</th><th>By</th><th>Date</th></tr></thead>
+            <tbody>
+                {% for e in expenses %}
+                <tr>
+                    <td>{{ e.get_expense_type_display }}</td>
+                    <td>GHS {{ e.amount }}</td>
+                    <td>{{ e.description|default:"—" }}</td>
+                    <td>{% if e.receipt_photo %}<a href="{{ e.receipt_photo.url }}" target="_blank" class="btn btn-sm btn-outline-secondary">View</a>{% else %}—{% endif %}</td>
+                    <td>{{ e.recorded_by.username|default:"—" }}</td>
+                    <td>{{ e.created_at|date:"d M Y H:i" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="6" class="text-muted">No expenses recorded.</td></tr>
+                {% endfor %}
+            </tbody>
+            <tfoot><tr><th colspan="1">Total</th><th>GHS {{ total }}</th><th colspan="4"></th></tr></tfoot>
+        </table>
+    </div>
+</div>
+
+<a href="{% url 'dispatch_detail' dispatch.pk %}" class="btn btn-secondary mt-3">Back to Dispatch</a>
+
+{% endblock %}

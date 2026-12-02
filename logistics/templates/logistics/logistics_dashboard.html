@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+{% block title %}Logistics Dashboard{% endblock %}
+{% block page_title %}Logistics Dashboard{% endblock %}
+{% block content %}
+
+<div class="row mb-4 g-3">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted mb-1"><i class="bi bi-send me-1"></i>Active Dispatches</h6>
+                <h3 class="mb-0">{{ active_dispatches }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted mb-1"><i class="bi bi-truck me-1"></i>In Transit</h6>
+                <h3 class="mb-0">{{ in_transit }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted mb-1"><i class="bi bi-check-circle me-1"></i>Delivered (This Month)</h6>
+                <h3 class="mb-0 text-success">{{ delivered_this_month }}</h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body">
+                <h6 class="text-muted mb-1"><i class="bi bi-cash me-1"></i>Revenue (This Month)</h6>
+                <h3 class="mb-0">GHS {{ monthly_revenue }}</h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4 g-3">
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <div class="fs-2 fw-bold text-primary">{{ total_containers }}</div>
+                <small class="text-muted">Total Containers</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <div class="fs-2 fw-bold text-warning">{{ containers_in_transit }}</div>
+                <small class="text-muted">Containers In Transit</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <div class="fs-2 fw-bold text-info">{{ trucks_total }}</div>
+                <small class="text-muted">Total Trucks</small>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center">
+                <div class="fs-2 fw-bold text-danger">{{ trucks_in_use }}</div>
+                <small class="text-muted">Trucks In Use</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-pie-chart me-2"></i>Dispatch Status</div>
+            <div class="card-body">
+                <canvas id="statusChart" height="250"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-clock-history me-2"></i>Recent Dispatches</div>
+            <div class="card-body">
+                <table class="table table-sm mb-0">
+                    <thead><tr><th>Dispatch</th><th>Customer</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for d in recent_dispatches %}
+                        <tr>
+                            <td><a href="{% url 'dispatch_detail' d.pk %}">{{ d.dispatch_number }}</a></td>
+                            <td>{{ d.customer.name }}</td>
+                            <td><span class="badge bg-{% if d.status == 'in_transit' %}warning{% elif d.status == 'delivered' %}success{% elif d.status == 'cancelled' %}danger{% else %}secondary{% endif %}">{{ d.get_status_display }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-muted">No recent dispatches.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<a href="{% url 'dispatch_create' %}" class="btn btn-primary"><i class="bi bi-plus-circle me-1"></i>New Dispatch</a>
+
+<script>
+new Chart(document.getElementById('statusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ status_labels|safe }},
+    datasets: [{
+      data: {{ status_values|safe }},
+      backgroundColor: ['#ffc107', '#17a2b8', '#0d6efd', '#6f42c1']
+    }]
+  },
+  options: {
+    responsive: true,
+    plugins: { legend: { position: 'bottom' } }
+  }
+});
+</script>
+
+{% endblock %}

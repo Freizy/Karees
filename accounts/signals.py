@@ -1,16 +1,12 @@
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.contrib.auth.models import User
-from .models import UserProfile
+from .models import UserProfile, UserRole
 
 
 @receiver(post_save, sender=User)
 def create_user_profile(sender, instance, created, **kwargs):
-    """
-    Automatically create a UserProfile whenever a new User is created
-    (e.g., via Django admin). Default role is 'warehouse' — admin/manager
-    should edit this immediately via HR > Employees to set the correct
-    role and department.
-    """
     if created:
         UserProfile.objects.get_or_create(user=instance)
+        if not instance.is_superuser:
+            UserRole.objects.get_or_create(user=instance, role='warehouse')

@@ -1,0 +1,42 @@
+{% extends 'reports/pdf_base.html' %}
+{% block pdf_content %}
+
+<div class="brand-header">
+  <div class="brand-name">KAREES FOODS</div>
+  <div class="brand-subtitle">Logistics Expense Report</div>
+</div>
+
+<div class="meta">Range: {{ start_date }} to {{ end_date }}</div>
+
+<div class="summary-box"><div class="summary-label">Total Expenses</div><div class="summary-value">GHS {{ grand_total }}</div></div>
+
+{% if type_labels %}
+<div class="chart-section">
+    <div class="chart-title">Expenses by Type</div>
+    {% for label in type_labels %}
+    <table class="bar-table"><tr>
+        <td class="bar-label">{{ label }}</td>
+        <td class="bar-track"><span class="bar-fill red"></span></td>
+        <td class="bar-value">GHS {{ type_totals|safe }}</td>
+    </tr></table>
+    {% endfor %}
+</div>
+{% endif %}
+
+<table>
+    <thead><tr><th>Dispatch</th><th>Type</th><th>Amount</th><th>Description</th><th>By</th><th>Date</th></tr></thead>
+    <tbody>
+        {% for e in expenses %}
+        <tr>
+            <td>{{ e.dispatch.dispatch_number }}</td>
+            <td>{{ e.get_expense_type_display }}</td>
+            <td>GHS {{ e.amount }}</td>
+            <td>{{ e.description|default:"—" }}</td>
+            <td>{{ e.recorded_by.username|default:"—" }}</td>
+            <td>{{ e.created_at|date:"d M Y" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}

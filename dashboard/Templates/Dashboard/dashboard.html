@@ -101,6 +101,48 @@
 </div>
 {% endif %}
 
+{% if top_item_labels %}
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-trophy me-2"></i>Best-Selling Items (by Revenue)</div>
+            <div class="card-body">
+                <canvas id="topItemsRevenueChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-box-seam me-2"></i>Best-Selling Items (by Qty)</div>
+            <div class="card-body">
+                <canvas id="topItemsQtyChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if top_cust_labels %}
+<div class="row g-3 mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-people me-2"></i>Top Customers (by Revenue)</div>
+            <div class="card-body">
+                <canvas id="topCustRevenueChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header"><i class="bi bi-receipt me-2"></i>Top Customers (by Orders)</div>
+            <div class="card-body">
+                <canvas id="topCustOrdersChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
 {% if low_stock_items %}
 <div class="alert alert-warning d-flex align-items-start gap-2">
     <i class="bi bi-exclamation-triangle-fill mt-1"></i>
@@ -251,6 +293,98 @@ new Chart(document.getElementById('salesTrendChart'), {
     responsive: true,
     plugins: { legend: { display: false } },
     scales: { y: { beginAtZero: true } }
+  }
+});
+</script>
+{% endif %}
+
+{% if top_item_labels %}
+<script>
+new Chart(document.getElementById('topItemsRevenueChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ top_item_labels|safe }},
+    datasets: [{
+      label: 'Revenue (GHS)',
+      data: {{ top_item_revenue|safe }},
+      backgroundColor: '#0d6efd',
+      borderRadius: 4
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { x: { beginAtZero: true } }
+  }
+});
+
+new Chart(document.getElementById('topItemsQtyChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ top_item_labels|safe }},
+    datasets: [{
+      label: 'Qty Sold',
+      data: {{ top_item_qty|safe }},
+      backgroundColor: '#198754',
+      borderRadius: 4
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { x: { beginAtZero: true } }
+  }
+});
+</script>
+{% endif %}
+
+{% if top_cust_labels %}
+<script>
+new Chart(document.getElementById('topCustRevenueChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ top_cust_labels|safe }},
+    datasets: [{
+      label: 'Revenue (GHS)',
+      data: {{ top_cust_revenue|safe }},
+      backgroundColor: '#6f42c1',
+      borderRadius: 4
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { x: { beginAtZero: true } }
+  }
+});
+
+new Chart(document.getElementById('topCustOrdersChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ top_cust_labels|safe }},
+    datasets: [
+      {
+        label: 'Orders',
+        data: {{ top_cust_orders|safe }},
+        backgroundColor: '#fd7e14',
+        borderRadius: 4
+      },
+      {
+        label: 'Items Bought',
+        data: {{ top_cust_items|safe }},
+        backgroundColor: '#20c997',
+        borderRadius: 4
+      }
+    ]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { position: 'top' } },
+    scales: { x: { beginAtZero: true } }
   }
 });
 </script>

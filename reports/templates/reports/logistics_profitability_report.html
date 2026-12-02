@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}Logistics Profitability Report{% endblock %}
+{% block content %}
+
+<h2 class="mb-3">Logistics Profitability Report</h2>
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div></div>
+    <a href="{% url 'logistics_profitability_report_pdf' %}" class="btn btn-outline-secondary">Export PDF</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+        <label class="form-label">From</label>
+        <input type="date" name="start" class="form-control" value="{{ start_date|date:'Y-m-d' }}" />
+    </div>
+    <div class="col-auto">
+        <label class="form-label">To</label>
+        <input type="date" name="end" class="form-control" value="{{ end_date|date:'Y-m-d' }}" />
+    </div>
+    <div class="col-auto align-self-end">
+        <button class="btn btn-primary">Filter</button>
+    </div>
+</form>
+
+<div class="row mb-3">
+    <div class="col-md-4"><div class="card"><div class="card-body"><h6 class="text-muted">Revenue</h6><h4>GHS {{ total_revenue }}</h4></div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-body"><h6 class="text-muted">Expenses</h6><h4 class="text-danger">GHS {{ total_expenses }}</h4></div></div></div>
+    <div class="col-md-4"><div class="card"><div class="card-body"><h6 class="text-muted">Profit</h6><h4 class="text-{% if total_profit >= 0 %}success{% else %}danger{% endif %}">GHS {{ total_profit }}</h4></div></div></div>
+</div>
+
+{% if route_labels %}
+<div class="card mb-4">
+    <div class="card-header">Profit by Route</div>
+    <div class="card-body">
+        <canvas id="routeChart" height="300"></canvas>
+    </div>
+</div>
+{% endif %}
+
+<div class="card">
+    <div class="card-body">
+        <table class="table table-sm">
+            <thead><tr><th>Dispatch #</th><th>Customer</th><th>Driver</th><th>Date</th><th>Revenue</th><th>Expenses</th><th>Profit</th></tr></thead>
+            <tbody>
+                {% for r in rows %}
+                <tr>
+                    <td>{{ r.dispatch.dispatch_number }}</td>
+                    <td>{{ r.dispatch.customer.name }}</td>
+                    <td>{{ r.dispatch.driver.get_full_name|default:r.dispatch.driver.username }}</td>
+                    <td>{{ r.dispatch.dispatch_date }}</td>
+                    <td>GHS {{ r.revenue }}</td>
+                    <td class="text-danger">GHS {{ r.expenses }}</td>
+                    <td class="text-{% if r.profit >= 0 %}success{% else %}danger{% endif %}">GHS {{ r.profit }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="7" class="text-muted">No delivered dispatches in this range.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<a href="{% url 'reports_home' %}" class="btn btn-secondary mt-3">Back to reports</a>
+
+{% if route_labels %}
+<script>
+new Chart(document.getElementById('routeChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ route_labels|safe }},
+    datasets: [{
+      label: 'Profit (GHS)',
+      data: {{ route_profit|safe }},
+      backgroundColor: '#198754',
+      borderRadius: 4
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true,
+    plugins: { legend: { display: false } },
+    scales: { x: { beginAtZero: true } }
+  }
+});
+</script>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block title %}Record Delivery - {{ dispatch.dispatch_number }}{% endblock %}
+{% block page_title %}Record Delivery — {{ dispatch.dispatch_number }}{% endblock %}
+{% block content %}
+
+<div class="alert alert-info">
+    <i class="bi bi-info-circle me-1"></i>
+    Recording POD will mark this dispatch as <strong>Delivered</strong> and release the containers.
+</div>
+
+<div class="card" style="max-width: 600px;">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            {{ form.as_p }}
+            <button type="submit" class="btn btn-success"><i class="bi bi-check-circle me-1"></i>Confirm Delivery</button>
+            <a href="{% url 'dispatch_detail' dispatch.pk %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+{% endblock %}
